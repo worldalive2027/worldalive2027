@@ -60,7 +60,24 @@ h3{color:#ffda69}
 .item{background:#183c5b;padding:12px;border-radius:9px;margin:9px 0}
 input{padding:10px;border-radius:7px;border:0;margin:5px;max-width:100%}
 footer{text-align:center;color:#91aabc;padding:22px}
-@media(max-width:750px){.layout{grid-template-columns:1fr}aside{position:static}.layout nav{display:grid;grid-template-columns:repeat(2,1fr)}nav button{margin:3px}.hero{min-height:430px}.welcome{top:105px}.stats{width:100%}.stat{flex:1}}
+#worldCanvas{width:100%;height:570px;display:block;background:#9bc9df;border-radius:12px;touch-action:none}
+.world-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.world-tools button{background:#176e78}
+.world-help{background:#183c5b;padding:12px;border-radius:10px;margin:10px 0;color:#d9edf5;line-height:1.8}
+#worldStatus{color:#7ee8ce;font-weight:bold}
+.world-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.world-controls button{min-width:58px;font-size:18px;touch-action:none;user-select:none}
+@media(max-width:750px){
+.layout{grid-template-columns:1fr}
+aside{position:static}
+.layout nav{display:grid;grid-template-columns:repeat(2,1fr)}
+nav button{margin:3px}
+.hero{min-height:430px}
+.welcome{top:105px}
+.stats{width:100%}
+.stat{flex:1}
+#worldCanvas{height:470px}
+}
 </style>
 </head>
 <body>
@@ -117,8 +134,28 @@ footer{text-align:center;color:#91aabc;padding:22px}
 
 <section id="world">
 <h2>🌍 العالم ثلاثي الأبعاد</h2>
-<p>هذه واجهة أولية للعالم، وسنضيف إليها لاحقاً التجول والشخصيات والمركبات والتفاصيل ثلاثية الأبعاد.</p>
-<div class="hero"><div class="hero-title"><h1>مدينة المستقبل</h1><p>مدن وطرق وأسواق ومنازل</p></div><div class="dome"></div><div class="minaret"></div><div class="skyline"><div class="house"></div><div class="house"></div><div class="house"></div><div class="house"></div></div><div class="road"></div><div class="car"></div></div>
+<p>تجول في مدينة المستقبل ثلاثية الأبعاد. استخدم أزرار الحركة أو لوحة المفاتيح واسحب المشهد لتغيير اتجاه النظر.</p>
+<div class="world-tools">
+<button onclick="setWorldCity('دمشق')">دمشق</button>
+<button onclick="setWorldCity('حلب')">حلب</button>
+<button onclick="setWorldCity('كوباني')">كوباني</button>
+<button onclick="setWorldCity('الرقة')">الرقة</button>
+<button onclick="setWorldCity('الحسكة')">الحسكة</button>
+<button onclick="toggleWorldLight()">☀️ نهار / ليل</button>
+<button onclick="resetWorldCamera()">إعادة الكاميرا</button>
+</div>
+<div class="world-help">
+<span id="worldStatus">جاري تجهيز المدينة ثلاثية الأبعاد...</span><br>
+الكمبيوتر: استخدم W A S D أو الأسهم للحركة، واسحب بالماوس لتغيير اتجاه النظر.<br>
+الهاتف: اسحب بإصبعك لتغيير اتجاه النظر واستخدم أزرار الحركة أسفل المشهد.
+</div>
+<canvas id="worldCanvas"></canvas>
+<div class="world-controls">
+<button data-move="forward">⬆️</button>
+<button data-move="left">⬅️</button>
+<button data-move="back">⬇️</button>
+<button data-move="right">➡️</button>
+</div>
 </section>
 
 <section id="map">
@@ -200,6 +237,7 @@ document.getElementById(id).classList.add("active");
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
 if(btn)btn.classList.add("active");
 window.scrollTo({top:0,behavior:"smooth"});
+if(id==="world")window.dispatchEvent(new Event("world-page-open"));
 }
 function fmt(n){return Number(n).toLocaleString("en-US");}
 function update(){
@@ -243,6 +281,204 @@ if(!game.projects.length){el.textContent="لا توجد مشاريع حتى ال
 game.projects.forEach(p=>{let d=document.createElement("div");d.className="item";d.textContent=p.name+" – "+fmt(p.cost)+" – "+p.date;el.appendChild(d);});
 }
 update();
+</script>
+
+<script type="module">
+const statusEl=document.getElementById("worldStatus");
+const canvas=document.getElementById("worldCanvas");
+let THREE,scene,camera,renderer,clock;
+let yaw=0,pitch=-0.12,day=true;
+let keys={},moveButtons={};
+let dragging=false,lastX=0,lastY=0;
+let ready=false;
+const movers=[];
+const cityNames=["دمشق","حلب","كوباني","الرقة","الحسكة"];
+let currentCity="دمشق";
+
+function status(t){statusEl.textContent=t}
+function material(color,roughness=0.9){return new THREE.MeshStandardMaterial({color,roughness})}
+function box(w,h,d,x,y,z,mat){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function cylinder(rt,rb,h,x,y,z,mat,segments=12){
+const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat);
+m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;
+}
+function tree(x,z){
+const trunk=material(0x76513a),leaves=material(0x27834c);
+cylinder(.18,.24,1.8,x,.9,z,trunk);
+const crown=new THREE.Mesh(new THREE.SphereGeometry(1.15,10,8),leaves);
+crown.position.set(x,2.25,z);crown.castShadow=true;scene.add(crown);
+}
+function building(x,z,w=5,h=5,d=5,color=0xc9b99c){
+const wall=material(color),roof=material(0x887968),windowMat=material(0x314d60);
+box(w,h,d,x,h/2,z,wall);
+box(w+.15,.25,d+.15,x,h+.12,z,roof);
+for(let yy=1.5;yy<h-0.5;yy+=1.8){
+for(let xx=-w/2+1;xx<w/2-.4;xx+=1.7){
+box(.65,.9,.09,x+xx,yy,z-d/2-.06,windowMat);
+}
+}
+}
+function makeCar(x,z,color=0xd6a52e){
+const group=new THREE.Group();
+const body= new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,4),material(color));
+body.position.y=.8;body.castShadow=true;group.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.8,2),material(0x9ab8c5));
+cabin.position.set(0,1.48,-.25);cabin.castShadow=true;group.add(cabin);
+for(const wx of [-1,1])for(const wz of [-1.35,1.35]){
+const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,12),material(0x171b20));
+wheel.rotation.z=Math.PI/2;wheel.position.set(wx,.42,wz);group.add(wheel);
+}
+group.position.set(x,0,z);scene.add(group);return group;
+}
+function makeMotorcycle(x,z){
+const g=new THREE.Group(),black=material(0x171b20),red=material(0xc73535);
+for(const p of [-.9,.9]){
+const wheel=new THREE.Mesh(new THREE.TorusGeometry(.38,.09,8,16),black);
+wheel.position.set(0,.45,p);g.add(wheel);
+}
+const frame=new THREE.Mesh(new THREE.BoxGeometry(.3,.35,1.5),red);
+frame.position.y=.9;g.add(frame);
+const seat=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.65),black);
+seat.position.set(0,1.15,-.15);g.add(seat);
+g.position.set(x,0,z);scene.add(g);return g;
+}
+function makeMosque(x,z){
+const stone=material(0xe0d5bd),dome=material(0x879e9c);
+box(9,5,8,x,2.5,z,stone);
+const roof=new THREE.Mesh(new THREE.SphereGeometry(3,16,10,0,Math.PI*2,0,Math.PI/2),dome);
+roof.position.set(x,5,z);roof.scale.y=.8;scene.add(roof);
+cylinder(.55,.7,9,x+6,4.5,z,stone);
+const top=new THREE.Mesh(new THREE.ConeGeometry(.8,2,8),material(0xb9a77d));
+top.position.set(x+6,10,z);scene.add(top);
+}
+function makeStreet(){
+const asphalt=material(0x333e49),line=material(0xf4e8bd);
+box(12,.12,180,0,.03,0,asphalt);
+for(let z=-85;z<90;z+=9)box(.18,.025,4,0,.11,z,line);
+box(180,.12,12,0,.03,0,asphalt);
+for(let x=-85;x<90;x+=9)box(4,.025,.18,x,.11,0,line);
+}
+function buildCity(){
+scene.clear();
+scene.background=new THREE.Color(day?0x9bc9df:0x101b38);
+scene.fog=new THREE.Fog(day?0x9bc9df:0x101b38,75,190);
+const hemi=new THREE.HemisphereLight(day?0xd9efff:0x8795c9,0x59604b,day?2:0.65);
+scene.add(hemi);
+const sun=new THREE.DirectionalLight(day?0xfff0ce:0x9eaeff,day?2.3:0.8);
+sun.position.set(-35,65,35);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const ground=material(day?0x80966b:0x394b48);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(240,240),ground);
+floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
+makeStreet();
+for(let i=-5;i<=5;i++){
+if(i===0)continue;
+building(i*13,-18,6,5+(i%3)*1.5,6,i%2?0xcbb99c:0xbba88c);
+building(i*13,20,7,6+(i%4),7,i%2?0xd5c8ae:0xc2b39a);
+building(-22,i*13,6,5,7,0xc7b99f);
+building(22,i*13,7,7,6,0xd3c6ad);
+}
+makeMosque(-18,-35);
+for(let i=-4;i<=4;i++){
+tree(i*12,-9);tree(i*12,10);
+}
+const park=material(0x4e985e);
+box(16,.15,18,38,.02,-28,park);
+for(let i=0;i<5;i++)tree(32+i*3,-34+(i%2)*7);
+const car1=makeCar(-3,12,0xd9a62e);
+const car2=makeCar(3,-15,0x397da8);
+const moto=makeMotorcycle(-2,25);
+movers.push({obj:car1,axis:"z",speed:.035,min:-70,max:70});
+movers.push({obj:car2,axis:"z",speed:-.025,min:-70,max:70});
+movers.push({obj:moto,axis:"x",speed:.045,min:-5,max:5});
+camera.position.set(0,3,14);
+yaw=0;pitch=-.08;
+}
+function resize(){
+if(!renderer||!camera)return;
+const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+function animate(){
+requestAnimationFrame(animate);
+if(!ready)return;
+const forward=(keys.KeyW||keys.ArrowUp||moveButtons.forward?1:0)-(keys.KeyS||keys.ArrowDown||moveButtons.back?1:0);
+const side=(keys.KeyD||keys.ArrowRight||moveButtons.right?1:0)-(keys.KeyA||keys.ArrowLeft||moveButtons.left?1:0);
+const speed=.19;
+camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
+camera.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
+camera.position.x=THREE.MathUtils.clamp(camera.position.x,-95,95);
+camera.position.z=THREE.MathUtils.clamp(camera.position.z,-95,95);
+camera.position.y=2.2;
+camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
+for(const item of movers){
+item.obj.position[item.axis]+=item.speed;
+if(item.obj.position[item.axis]>item.max||item.obj.position[item.axis]<item.min)item.speed*=-1;
+}
+renderer.render(scene,camera);
+}
+async function start(){
+if(ready){resize();return}
+try{
+status("جاري تحميل محرك العالم ثلاثي الأبعاد...");
+THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+scene=new THREE.Scene();
+camera=new THREE.PerspectiveCamera(65,1,.1,300);
+renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+clock=new THREE.Clock();
+buildCity();resize();ready=true;
+status("العالم ثلاثي الأبعاد جاهز – أنت الآن داخل المدينة!");
+animate();
+}catch(err){
+console.error(err);
+status("تعذر تحميل العالم ثلاثي الأبعاد. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.");
+}
+}
+function setCity(name){
+currentCity=name;
+if(!ready){start().then(()=>status("تم اختيار مدينة "+name+" – مشهد المدينة التجريبي جاهز."));return}
+buildCity();
+status("أنت الآن تستكشف مدينة "+name);
+}
+window.setWorldCity=setCity;
+window.toggleWorldLight=()=>{
+day=!day;
+if(ready){buildCity();status(day?"تم تشغيل وضع النهار.":"تم تشغيل وضع الليل.");}
+};
+window.resetWorldCamera=()=>{
+if(!ready)return;
+camera.position.set(0,3,14);yaw=0;pitch=-.08;
+};
+window.addEventListener("world-page-open",start);
+window.addEventListener("resize",resize);
+document.addEventListener("keydown",e=>{keys[e.code]=true});
+document.addEventListener("keyup",e=>{keys[e.code]=false});
+canvas.addEventListener("pointerdown",e=>{
+dragging=true;lastX=e.clientX;lastY=e.clientY;
+canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+if(!dragging)return;
+const dx=e.clientX-lastX,dy=e.clientY-lastY;
+lastX=e.clientX;lastY=e.clientY;
+yaw-=dx*.004;pitch-=dy*.003;
+pitch=THREE?THREE.MathUtils.clamp(pitch,-1.1,.65):Math.max(-1.1,Math.min(.65,pitch));
+});
+canvas.addEventListener("pointerup",()=>dragging=false);
+canvas.addEventListener("pointercancel",()=>dragging=false);
+document.querySelectorAll("[data-move]").forEach(btn=>{
+const direction=btn.dataset.move;
+btn.addEventListener("pointerdown",e=>{e.preventDefault();moveButtons[direction]=true;});
+["pointerup","pointerleave","pointercancel"].forEach(event=>{
+btn.addEventListener(event,()=>moveButtons[direction]=false);
+});
+});
 </script>
 </body>
 </html>
