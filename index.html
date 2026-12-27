@@ -5,12 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WORLD ALIVE – THE ORIGIN 3D</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07182b;color:#f5f8fc;font-family:Arial,sans-serif}
 header{background:#102d4b;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid #35c6b0}
-.brand{font-size:23px;font-weight:bold}
-.brand span{color:#ffc83d}
+.brand{font-size:23px;font-weight:bold}.brand span{color:#ffc83d}
 .stats{display:flex;gap:7px;flex-wrap:wrap}
 .stat{background:#183c5b;padding:8px 12px;border-radius:10px;text-align:center;min-width:100px}
 .stat b{display:block;color:#62e5c4;font-size:18px;margin-top:5px}
@@ -19,12 +19,12 @@ aside{background:#102943;padding:12px;border-radius:13px;height:max-content;posi
 nav button{display:block;width:100%;margin:6px 0;text-align:right;background:#183c5b;border:1px solid #315d7c}
 button,select{border:0;border-radius:8px;padding:10px 13px;background:#087f83;color:white;font-weight:bold;cursor:pointer}
 button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.55;cursor:not-allowed}
 nav button.active{background:#078eae}
 main{min-width:0}
 section{display:none;background:#102943;border-radius:14px;padding:18px;margin-bottom:14px}
 section.active{display:block}
-h2{color:#69e0c3;margin-top:0}
-h3{color:#ffda69}
+h2{color:#69e0c3;margin-top:0}h3{color:#ffda69}
 .item,.card{background:#183c5b;padding:14px;border-radius:10px;margin:9px 0;line-height:1.8}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .hero{min-height:400px;border-radius:14px;position:relative;overflow:hidden;background:linear-gradient(#5eafe0 0 42%,#64865d 42% 100%);color:white}
@@ -43,9 +43,8 @@ h3{color:#ffda69}
 #worldCanvas{width:100%;height:520px;display:block;background:#9bc9df;border-radius:12px;touch-action:none}
 .world-tools,.controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0;justify-content:center}
 .world-help{background:#183c5b;padding:12px;border-radius:10px;line-height:1.8}
-.mapbox{background:#173e5a;border-radius:12px;padding:20px;text-align:center}
-.mapshape{max-width:520px;margin:auto;padding:35px;background:linear-gradient(135deg,#b2a46d,#718b60);clip-path:polygon(15% 5%,65% 0,95% 20%,85% 50%,95% 78%,65% 95%,25% 85%,5% 55%);min-height:280px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
-.mapshape button{background:#163b50;border:1px solid white}
+#syriaMap{height:480px;border-radius:12px;overflow:hidden;background:#d9e4e8}
+.map-note{font-size:13px;color:#b9ceda}
 input,select{margin:5px;max-width:100%;padding:10px}
 .progress{height:10px;background:#0b2338;border-radius:10px;overflow:hidden}
 .progress span{display:block;height:100%;background:#31cba5}
@@ -59,6 +58,7 @@ aside{position:static}
 nav{display:grid;grid-template-columns:repeat(2,1fr)}
 nav button{margin:3px}
 #worldCanvas{height:430px}
+#syriaMap{height:400px}
 .stats{width:100%}.stat{flex:1}
 }
 </style>
@@ -79,14 +79,10 @@ nav button{margin:3px}
 <aside>
 <label>🌐 اللغة</label>
 <select id="language" onchange="changeLanguage(this.value)">
-<option value="ar">العربية</option>
-<option value="en">English</option>
-<option value="ku">Kurdî</option>
-<option value="tr">Türkçe</option>
-<option value="fr">Français</option>
-<option value="de">Deutsch</option>
-<option value="ru">Русский</option>
-<option value="es">Español</option>
+<option value="ar">العربية</option><option value="en">English</option>
+<option value="ku">Kurdî</option><option value="tr">Türkçe</option>
+<option value="fr">Français</option><option value="de">Deutsch</option>
+<option value="ru">Русский</option><option value="es">Español</option>
 </select>
 <nav>
 <button class="active" onclick="showPage('home',this)">🏠 الرئيسية</button>
@@ -120,31 +116,21 @@ nav button{margin:3px}
 </div>
 <h2>🌍 العالم الحي</h2>
 <p>ابنِ المدن، طوّر الخدمات، ساعد السكان، واصنع مستقبلاً أفضل.</p>
-<div class="city-strip">
-<div class="city-tile" onclick="cityInfo('دمشق')">🏙️<strong>دمشق</strong></div>
-<div class="city-tile" onclick="cityInfo('حلب')">🏙️<strong>حلب</strong></div>
-<div class="city-tile" onclick="cityInfo('كوباني')">🌳<strong>كوباني</strong></div>
-<div class="city-tile" onclick="cityInfo('الرقة')">🌉<strong>الرقة</strong></div>
-<div class="city-tile" onclick="cityInfo('الحسكة')">🌾<strong>الحسكة</strong></div>
-</div>
+<div class="city-strip" id="homeCities"></div>
 <div class="item" id="cityInfo">اختر مدينة لمعرفة معلوماتها.</div>
 <div class="grid">
-<div class="card">🏥 الصحة <div class="progress"><span style="width:60%"></span></div></div>
-<div class="card">📚 التعليم <div class="progress"><span style="width:50%"></span></div></div>
-<div class="card">🏠 الإعمار <div class="progress"><span style="width:35%"></span></div></div>
-<div class="card">🌱 الزراعة <div class="progress"><span style="width:45%"></span></div></div>
+<div class="card">🏥 الصحة<div class="progress"><span style="width:60%"></span></div></div>
+<div class="card">📚 التعليم<div class="progress"><span style="width:50%"></span></div></div>
+<div class="card">🏠 الإعمار<div class="progress"><span style="width:35%"></span></div></div>
+<div class="card">🌱 الزراعة<div class="progress"><span style="width:45%"></span></div></div>
 </div>
 </section>
 
 <section id="world">
 <h2>🌍 العالم ثلاثي الأبعاد</h2>
-<p>تجول في المدينة واستكشف المباني والطرق والحدائق والمركبات المدنية.</p>
+<p>اختر مدينة لاستكشاف نموذجها المدني ثلاثي الأبعاد.</p>
+<div class="world-tools" id="worldCityButtons"></div>
 <div class="world-tools">
-<button onclick="setWorldCity('دمشق')">دمشق</button>
-<button onclick="setWorldCity('حلب')">حلب</button>
-<button onclick="setWorldCity('كوباني')">كوباني</button>
-<button onclick="setWorldCity('الرقة')">الرقة</button>
-<button onclick="setWorldCity('الحسكة')">الحسكة</button>
 <button onclick="toggleWorldLight()">☀️ نهار / ليل</button>
 <button onclick="resetWorldCamera()">إعادة الكاميرا</button>
 </div>
@@ -153,30 +139,18 @@ nav button{margin:3px}
 الهاتف: اسحب بإصبعك واستخدم أزرار الحركة.</div>
 <canvas id="worldCanvas"></canvas>
 <div class="controls">
-<button data-move="forward">⬆️</button>
-<button data-move="left">⬅️</button>
-<button data-move="back">⬇️</button>
-<button data-move="right">➡️</button>
+<button data-move="forward">⬆️</button><button data-move="left">⬅️</button>
+<button data-move="back">⬇️</button><button data-move="right">➡️</button>
 </div>
 <p><small>يحتاج المشهد ثلاثي الأبعاد إلى اتصال بالإنترنت لتحميل مكتبة العرض.</small></p>
 </section>
 
 <section id="map">
-<h2>📍 خريطة المدن السورية</h2>
-<div class="mapbox">
-<p>اختر مدينة لعرض معلوماتها</p>
-<div class="mapshape">
-<button onclick="cityInfo('حلب')">حلب</button>
-<button onclick="cityInfo('الرقة')">الرقة</button>
-<button onclick="cityInfo('الحسكة')">الحسكة</button>
-<button onclick="cityInfo('كوباني')">كوباني</button>
-<button onclick="cityInfo('دمشق')">دمشق</button>
-<button onclick="cityInfo('دير الزور')">دير الزور</button>
-<button onclick="cityInfo('اللاذقية')">اللاذقية</button>
-<button onclick="cityInfo('حمص')">حمص</button>
-</div></div>
+<h2>📍 خريطة سوريا التفاعلية</h2>
+<p>اضغط على علامة المدينة لعرض معلوماتها، أو للانتقال إلى عالمها ثلاثي الأبعاد.</p>
+<div id="syriaMap"></div>
 <div class="item" id="mapInfo">اختر مدينة من الخريطة.</div>
-<p><small>هذه خريطة توضيحية مبسطة وليست خريطة جغرافية دقيقة.</small></p>
+<p class="map-note">الخريطة تعتمد على خدمة خرائط خارجية، وتحتاج إلى اتصال بالإنترنت. مواقع العلامات تقريبية للتعريف بالمدن وليست حدوداً إدارية.</p>
 </section>
 
 <section id="history">
@@ -197,7 +171,7 @@ nav button{margin:3px}
 <div class="item">YPJ – وحدات حماية المرأة.</div>
 <div class="item">تنظيم داعش – تنظيم إرهابي ارتكب انتهاكات واسعة.</div>
 <div class="item">التحالف الدولي – تحالف شارك في العمليات ضد داعش.</div>
-<p><small>هذا قسم توثيقي تعليمي؛ لا يمثل كل التفاصيل أو وجهات النظر، ويجب إضافة مصادر تاريخية موثوقة عند توسيع الأرشيف.</small></p>
+<p><small>هذا قسم توثيقي تعليمي مختصر، ويحتاج إلى مصادر موثوقة عند توسيع الأرشيف.</small></p>
 </section>
 
 <section id="radio">
@@ -222,7 +196,7 @@ nav button{margin:3px}
 <div class="item"><b>أرشيف المرحلة الانتقالية:</b> ملخصات التصريحات والخطابات العامة لأحمد الشرع.</div>
 <div class="item"><b>أرشيف مظلوم عبدي:</b> ملخصات المواقف والتصريحات العامة المنشورة.</div>
 <div class="item"><b>الأمم المتحدة:</b> بيانات ومواقف حول المساعدات والحوار وحماية المدنيين.</div>
-<p><small>الصوت المستخدم هنا قراءة آلية للملخصات المكتوبة، وليس تسجيلات أصلية أو تقليداً لأصوات أشخاص حقيقيين.</small></p>
+<p><small>الصوت قراءة آلية للنصوص، وليس تسجيلات أصلية أو تقليداً لأصوات أشخاص حقيقيين.</small></p>
 </section>
 
 <section id="government">
@@ -262,8 +236,7 @@ nav button{margin:3px}
 </section>
 
 <section id="missions">
-<h2>📋 المهمات الوطنية</h2>
-<div id="missionList"></div>
+<h2>📋 المهمات الوطنية</h2><div id="missionList"></div>
 </section>
 
 <section id="humanitarian">
@@ -280,7 +253,7 @@ nav button{margin:3px}
 <div class="item">معابر مخصصة في اللعبة لنقل المساعدات والإمدادات الطبية وإجلاء المدنيين، وفق قواعد السلامة والإنسانية.</div>
 <h3>أولويات الاستجابة</h3>
 <div id="aidStatus" class="item">اختر مهمة إنسانية لدعم السكان.</div>
-<button onclick="aidAction('قافلة مساعدات')">🚑 إرسال قافلة مساعدات</button>
+<button onclick="aidAction('قافلة مساعدات')">🚑 تسجيل قافلة مساعدات</button>
 <button onclick="aidAction('دعم مستشفى')">🏥 دعم مستشفى</button>
 <button onclick="aidAction('إصلاح شبكة مياه')">🚰 إصلاح شبكة مياه</button>
 </section>
@@ -321,6 +294,7 @@ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"))
 if(btn)btn.classList.add("active");
 window.scrollTo({top:0,behavior:"smooth"});
 if(id==="world")window.dispatchEvent(new Event("world-page-open"));
+if(id==="map")initMap();
 }
 function cityInfo(name){
 let c=game.cities.find(x=>x.name===name);
@@ -328,6 +302,11 @@ let msg="مدينة "+name+" – مستوى التنمية "+(c?c.level:0)+"%.";
 ["cityInfo","mapInfo"].forEach(id=>{
 let el=document.getElementById(id);if(el)el.textContent=msg;
 });
+}
+function selectCity(name){
+cityInfo(name);
+if(window.setWorldCity)window.setWorldCity(name);
+showPage("world");
 }
 function build(cost,name){
 if(game.money<cost){alert("الخزينة لا تحتوي على أموال كافية.");return}
@@ -348,7 +327,25 @@ let d=document.createElement("div");d.className="card";
 let h=document.createElement("h3");h.textContent=c.name;
 let p=document.createElement("p");p.textContent="التنمية: "+c.level+"%";
 let b=document.createElement("button");b.textContent="تطوير المدينة – 50,000";b.onclick=()=>developCity(i);
-d.append(h,p,b);el.appendChild(d);
+let enter=document.createElement("button");enter.textContent="دخول المدينة 3D";enter.style.margin="5px";enter.onclick=()=>selectCity(c.name);
+d.append(h,p,b,enter);el.appendChild(d);
+});
+renderHomeCities();renderWorldCityButtons();
+}
+function renderHomeCities(){
+let el=document.getElementById("homeCities");if(!el)return;el.innerHTML="";
+game.cities.forEach(c=>{
+let d=document.createElement("div");d.className="city-tile";
+d.innerHTML="🏙️";let strong=document.createElement("strong");strong.textContent=c.name;
+d.appendChild(strong);d.onclick=()=>cityInfo(c.name);el.appendChild(d);
+});
+}
+function renderWorldCityButtons(){
+let el=document.getElementById("worldCityButtons");if(!el)return;el.innerHTML="";
+game.cities.forEach(c=>{
+let b=document.createElement("button");b.textContent=c.name;
+b.onclick=()=>{if(window.setWorldCity)window.setWorldCity(c.name)};
+el.appendChild(b);
 });
 }
 function renderProjects(){
@@ -394,9 +391,37 @@ update();
 }
 function changeLanguage(lang){
 const names={ar:"العربية",en:"English",ku:"Kurdî",tr:"Türkçe",fr:"Français",de:"Deutsch",ru:"Русский",es:"Español"};
-alert("تم اختيار اللغة: "+names[lang]+". ستتم إضافة الترجمات الكاملة تدريجياً.");
+alert("تم اختيار اللغة: "+names[lang]+". الترجمة الكاملة ستضاف في تحديث مستقل.");
 }
 update();
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let mapInstance=null;
+const mapCities=[
+{name:"دمشق",lat:33.5138,lng:36.2765},
+{name:"حلب",lat:36.2021,lng:37.1343},
+{name:"كوباني",lat:36.8909,lng:38.3535},
+{name:"الرقة",lat:35.9528,lng:39.0079},
+{name:"الحسكة",lat:36.5024,lng:40.7477},
+{name:"دير الزور",lat:35.3359,lng:40.1408},
+{name:"اللاذقية",lat:35.5317,lng:35.7901},
+{name:"حمص",lat:34.7324,lng:36.7137}
+];
+function initMap(){
+if(mapInstance||!window.L)return;
+mapInstance=L.map("syriaMap").setView([35.1,38.5],6);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+attribution:'&copy; OpenStreetMap contributors',maxZoom:18
+}).addTo(mapInstance);
+mapCities.forEach(c=>{
+let marker=L.marker([c.lat,c.lng]).addTo(mapInstance);
+marker.bindPopup("<b>"+c.name+"</b><br><button onclick=\"selectCity('"+c.name+"')\">استكشف المدينة</button>");
+marker.on("click",()=>cityInfo(c.name));
+});
+setTimeout(()=>mapInstance.invalidateSize(),150);
+}
 </script>
 
 <script type="module">
@@ -405,8 +430,17 @@ const canvas=document.getElementById("worldCanvas");
 let THREE,scene,camera,renderer;
 let yaw=0,pitch=-.08,day=true,ready=false,loading=false;
 let keys={},moveButtons={},dragging=false,lastX=0,lastY=0;
-let movers=[];
-let currentCity="دمشق";
+let movers=[],currentCity="دمشق";
+const cityStyles={
+"دمشق":{wall:0xc9b99c,ground:0x80966b,accent:0xb68b56},
+"حلب":{wall:0xc6b49b,ground:0x87916d,accent:0x9b785e},
+"كوباني":{wall:0xd0c29e,ground:0x82956c,accent:0x9c9b69},
+"الرقة":{wall:0xcab58f,ground:0x9a9668,accent:0xb38a53},
+"الحسكة":{wall:0xc9c09f,ground:0x82976b,accent:0x8c9b64},
+"دير الزور":{wall:0xc5a77f,ground:0xa09265,accent:0x9c754e},
+"اللاذقية":{wall:0xd5c8ae,ground:0x6e9a72,accent:0x729ba0},
+"حمص":{wall:0xc9b99c,ground:0x82916e,accent:0x9b8265}
+};
 function status(t){statusEl.textContent=t}
 function mat(color,roughness=.9){return new THREE.MeshStandardMaterial({color,roughness})}
 function box(w,h,d,x,y,z,m){
@@ -465,12 +499,13 @@ top.position.set(x+6,10,z);scene.add(top);
 }
 function buildCity(){
 scene.clear();movers=[];
+let style=cityStyles[currentCity]||cityStyles["دمشق"];
 scene.background=new THREE.Color(day?0x9bc9df:0x101b38);
 scene.fog=new THREE.Fog(day?0x9bc9df:0x101b38,75,190);
 scene.add(new THREE.HemisphereLight(day?0xd9efff:0x8795c9,0x59604b,day?2:.65));
 let sun=new THREE.DirectionalLight(day?0xfff0ce:0x9eaeff,day?2.3:.8);
 sun.position.set(-35,65,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-let ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(day?0x80966b:0x394b48));
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(day?style.ground:0x394b48));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
 box(12,.12,180,0,.03,0,mat(0x333e49));
 box(180,.12,12,0,.03,0,mat(0x333e49));
@@ -478,10 +513,10 @@ for(let z=-85;z<90;z+=9)box(.18,.025,4,0,.11,z,mat(0xf4e8bd));
 for(let x=-85;x<90;x+=9)box(4,.025,.18,x,.11,0,mat(0xf4e8bd));
 for(let i=-5;i<=5;i++){
 if(i===0)continue;
-building(i*13,-18,6,5+(i%3)*1.5,6,i%2?0xcbb99c:0xbba88c);
-building(i*13,20,7,6+(i%4),7,i%2?0xd5c8ae:0xc2b39a);
-building(-22,i*13,6,5,7,0xc7b99f);
-building(22,i*13,7,7,6,0xd3c6ad);
+building(i*13,-18,6,5+(i%3)*1.5,6,i%2?style.wall:style.accent);
+building(i*13,20,7,6+(i%4),7,i%2?0xd5c8ae:style.wall);
+building(-22,i*13,6,5,7,style.wall);
+building(22,i*13,7,7,6,style.accent);
 }
 mosque(-18,-35);
 for(let i=-4;i<=4;i++){tree(i*12,-9);tree(i*12,10)}
@@ -524,7 +559,7 @@ renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 buildCity();resize();ready=true;loading=false;
-status("العالم ثلاثي الأبعاد جاهز – أنت الآن داخل المدينة!");
+status("العالم ثلاثي الأبعاد جاهز – مدينة "+currentCity);
 animate();
 }catch(err){
 console.error(err);loading=false;
@@ -533,7 +568,7 @@ status("تعذر تحميل العالم ثلاثي الأبعاد. تحقق م�
 }
 function setCity(name){
 currentCity=name;
-if(!ready){start().then(()=>{if(ready)status("تم اختيار مدينة "+name)});return}
+if(!ready){start().then(()=>{if(ready){buildCity();status("أنت الآن تستكشف مدينة "+name)}});return}
 buildCity();status("أنت الآن تستكشف مدينة "+name);
 }
 window.setWorldCity=setCity;
