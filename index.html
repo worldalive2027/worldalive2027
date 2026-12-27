@@ -1,1 +1,270 @@
 
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLD ALIVE – THE ORIGIN 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071321;color:#f4f7fb;font-family:Arial,sans-serif}
+header{background:#102b46;padding:22px;text-align:center;border-bottom:2px solid #27c3a2}
+header h1{margin:0;font-size:27px}
+header p{color:#b9d8e8}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;background:#0b1d30;position:sticky;top:0;z-index:5}
+button,select{border:0;border-radius:8px;padding:11px 15px;background:#176b78;color:white;cursor:pointer;font-size:14px}
+button:hover{background:#249b91}
+nav button{background:#193b57}
+main{max-width:1100px;margin:auto;padding:16px}
+section{display:none;background:#10243a;padding:20px;border-radius:14px;margin:15px 0}
+section.active{display:block}
+h2{color:#51d7b4;margin-top:0}
+h3{color:#9edfd4}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#183651;padding:17px;border-radius:12px;text-align:center}
+.number{font-size:25px;color:#5ee0b9;font-weight:bold;margin-top:8px}
+.city-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.city{background:#183651;border:1px solid #31516a;padding:15px;border-radius:12px}
+.world{height:390px;background:linear-gradient(#173c5a,#245b64);border-radius:15px;position:relative;overflow:hidden;perspective:700px}
+.ground{position:absolute;width:700px;height:500px;left:50%;top:48%;transform:translate(-50%,-50%) rotateX(58deg) rotateZ(-25deg);background:#477b68;border:5px solid #9ab88b;box-shadow:0 0 0 18px #345d54}
+.building{position:absolute;width:65px;height:75px;background:#d1b58c;bottom:40%;left:25%;transform:skewY(-20deg);box-shadow:15px 10px 0 #896d56}
+.building:before{content:"";position:absolute;top:-20px;left:0;border-left:32px solid transparent;border-right:32px solid transparent;border-bottom:20px solid #e4d1aa}
+.building.two{left:58%;bottom:45%;background:#c9d0d5}
+.building.three{left:42%;bottom:25%;width:45px;height:55px}
+.tree{position:absolute;width:24px;height:24px;border-radius:50%;background:#3fbd7a;box-shadow:0 10px 0 #775a37}
+.car{position:absolute;width:55px;height:25px;background:#e4b54e;border-radius:8px;bottom:18%;left:65%;transform:rotate(-12deg)}
+.road{position:absolute;width:90%;height:13px;background:#52606b;left:5%;bottom:12%;transform:rotate(-12deg);border:2px dashed #eee}
+.map{background:#173c52;border-radius:15px;padding:18px;text-align:center}
+.map button{margin:6px;background:#287b72}
+input{padding:10px;border-radius:7px;border:1px solid #456;color:#111;max-width:100%;margin:5px}
+.item{padding:12px;background:#183651;border-radius:9px;margin:9px 0}
+footer{text-align:center;padding:25px;color:#8da9bb}
+.small{font-size:13px;color:#a8c3d1}
+</style>
+</head>
+<body>
+<header>
+<h1>🌍 WORLD ALIVE – THE ORIGIN 3D</h1>
+<p>العالم الحي – بناء المستقبل وإدارة سوريا</p>
+</header>
+
+<nav>
+<button onclick="show('home')">الرئيسية</button>
+<button onclick="show('world')">العالم 3D</button>
+<button onclick="show('map')">خريطة سوريا</button>
+<button onclick="show('history')">التاريخ</button>
+<button onclick="show('government')">الحكومة</button>
+<button onclick="show('cities')">المدن</button>
+<button onclick="show('economy')">الاقتصاد</button>
+<button onclick="show('missions')">المهمات</button>
+</nav>
+
+<main>
+<section id="home" class="active">
+<h2>مرحباً بك في العالم الحي</h2>
+<p>أنت تدير مشروعاً وطنياً لإعادة بناء سوريا وتطوير المدن والخدمات وتحسين حياة السكان.</p>
+<div class="cards">
+<div class="card">السكان<div class="number" id="population">25,000,000</div></div>
+<div class="card">الخزينة<div class="number" id="money">1,000,000</div></div>
+<div class="card">الاستقرار<div class="number" id="stability">55%</div></div>
+<div class="card">التنمية<div class="number" id="development">20%</div></div>
+</div>
+<h3>أهدافك</h3>
+<div class="item">🏥 تحسين المستشفيات والرعاية الصحية.</div>
+<div class="item">🏫 بناء المدارس والجامعات.</div>
+<div class="item">🏠 إعادة إعمار المنازل والبنية التحتية.</div>
+<div class="item">🤝 دعم المصالحة والحوار وحماية المدنيين.</div>
+</section>
+
+<section id="world">
+<h2>العالم ثلاثي الأبعاد</h2>
+<p>مشهد مبسط لمدينة حديثة. يمكنك تطويرها من خلال المشاريع.</p>
+<div class="world">
+<div class="ground"></div>
+<div class="building"></div>
+<div class="building two"></div>
+<div class="building three"></div>
+<div class="tree" style="left:18%;top:30%"></div>
+<div class="tree" style="left:76%;top:45%"></div>
+<div class="tree" style="left:48%;top:65%"></div>
+<div class="road"></div>
+<div class="car"></div>
+</div>
+<p class="small">هذا نموذج بصري أولي، وسيتم تطوير العالم وإضافة الحركة والتفاصيل في مراحل لاحقة.</p>
+</section>
+
+<section id="map">
+<h2>خريطة المدن السورية</h2>
+<p>اختر مدينة لعرض معلوماتها.</p>
+<div class="map">
+<button onclick="cityInfo('دمشق')">دمشق</button>
+<button onclick="cityInfo('حلب')">حلب</button>
+<button onclick="cityInfo('كوباني')">كوباني</button>
+<button onclick="cityInfo('الرقة')">الرقة</button>
+<button onclick="cityInfo('الحسكة')">الحسكة</button>
+<button onclick="cityInfo('دير الزور')">دير الزور</button>
+<button onclick="cityInfo('اللاذقية')">اللاذقية</button>
+</div>
+<div class="item" id="cityInfo">اختر مدينة من الخريطة.</div>
+</section>
+
+<section id="history">
+<h2>سوريا: الخط الزمني 2011–2026</h2>
+<div class="item"><b>2011:</b> بداية الاحتجاجات والأزمة السورية.</div>
+<div class="item"><b>2012–2013:</b> اتساع النزاع وتفاقم الأزمة الإنسانية والنزوح.</div>
+<div class="item"><b>2014:</b> معركة كوباني، وصمود السكان، ودور وحدات حماية الشعب YPG ووحدات حماية المرأة YPJ في سياق الدفاع عن المدينة.</div>
+<div class="item"><b>2015–2017:</b> تطورات ميدانية وسياسية، وتعاون دولي ضد تنظيم داعش، وأدوار للتحالف الدولي.</div>
+<div class="item"><b>2018–2020:</b> استمرار التحديات الإنسانية والسياسية والاقتصادية.</div>
+<div class="item"><b>2021–2023:</b> استمرار الأزمة وجهود محلية ودولية للإغاثة والتعافي.</div>
+<div class="item"><b>2024:</b> تحولات سياسية كبيرة في سوريا وسقوط حكم بشار الأسد.</div>
+<div class="item"><b>2025–2026:</b> مرحلة انتقالية وتحديات بناء المؤسسات والحوار وإعادة الإعمار.</div>
+<h3>شخصيات وأطراف في التاريخ السوري</h3>
+<div class="item">مظلوم عبدي: شخصية قيادية مرتبطة بقوات سوريا الديمقراطية.</div>
+<div class="item">أحمد الشرع: شخصية سياسية سورية برزت في مرحلة التحولات السياسية.</div>
+<div class="item">YPG: وحدات حماية الشعب.</div>
+<div class="item">YPJ: وحدات حماية المرأة.</div>
+<div class="item">التحالف الدولي: تحالف دولي شارك في العمليات ضد تنظيم داعش.</div>
+<p class="small">المحتوى تاريخي وتوثيقي، وليس دليلاً على عمليات عسكرية.</p>
+</section>
+
+<section id="government">
+<h2>الحكومة الافتراضية</h2>
+<p>هذه حكومة خيالية داخل اللعبة لإدارة الخدمات المدنية.</p>
+<div class="city-grid">
+<div class="city">🏛️ رئيس الحكومة<br><b>مدير العالم</b></div>
+<div class="city">💰 وزارة الاقتصاد<br><b>سامر العلي</b></div>
+<div class="city">🏥 وزارة الصحة<br><b>ياسر منصور</b></div>
+<div class="city">📚 وزارة التعليم<br><b>ليلى الحسن</b></div>
+<div class="city">🏗️ وزارة الإعمار<br><b>كريم أحمد</b></div>
+<div class="city">🌱 وزارة الزراعة<br><b>فادي عمر</b></div>
+<div class="city">🤝 وزارة العلاقات<br><b>نور الدين</b></div>
+</div>
+</section>
+
+<section id="cities">
+<h2>إدارة المدن</h2>
+<div id="citiesList" class="city-grid"></div>
+</section>
+
+<section id="economy">
+<h2>الاقتصاد والمشاريع</h2>
+<p>اختر مشروعاً لتنفيذه. تُخصم تكلفته من الخزينة.</p>
+<div class="city-grid">
+<div class="city"><h3>🏥 مستشفى</h3><p>التكلفة: 150,000</p><button onclick="build(150000,'مستشفى')">إنشاء</button></div>
+<div class="city"><h3>🏫 مدرسة</h3><p>التكلفة: 100,000</p><button onclick="build(100000,'مدرسة')">إنشاء</button></div>
+<div class="city"><h3>🛣️ طريق</h3><p>التكلفة: 80,000</p><button onclick="build(80000,'طريق')">إنشاء</button></div>
+<div class="city"><h3>🌾 مشروع زراعي</h3><p>التكلفة: 120,000</p><button onclick="build(120000,'مشروع زراعي')">إنشاء</button></div>
+<div class="city"><h3>🚰 شبكة مياه</h3><p>التكلفة: 90,000</p><button onclick="build(90000,'شبكة مياه')">إنشاء</button></div>
+<div class="city"><h3>⚡ محطة كهرباء</h3><p>التكلفة: 200,000</p><button onclick="build(200000,'محطة كهرباء')">إنشاء</button></div>
+</div>
+<h3>سجل المشاريع</h3>
+<div id="projects"></div>
+</section>
+
+<section id="missions">
+<h2>المهمات الوطنية</h2>
+<div class="item">🏗️ المهمة الأولى: إعادة إعمار الأحياء المتضررة.</div>
+<div class="item">📚 المهمة الثانية: إعادة فتح المدارس ودعم التعليم.</div>
+<div class="item">🏥 المهمة الثالثة: تحسين الخدمات الصحية.</div>
+<div class="item">🤝 المهمة الرابعة: الحوار والمصالحة المجتمعية.</div>
+<div class="item">🌱 المهمة الخامسة: دعم الزراعة والمزارعين.</div>
+<div class="item">🚑 المهمة السادسة: تطوير الاستجابة الإنسانية وحماية المدنيين.</div>
+</section>
+</main>
+
+<footer>
+WORLD ALIVE – THE ORIGIN 3D<br>
+نسخة تجريبية مستقلة – 2026
+</footer>
+
+<script>
+const defaults={
+money:1000000,
+population:25000000,
+stability:55,
+development:20,
+projects:[],
+cities:[
+{name:"دمشق",level:35},
+{name:"حلب",level:25},
+{name:"كوباني",level:30},
+{name:"الرقة",level:20},
+{name:"الحسكة",level:28},
+{name:"دير الزور",level:18},
+{name:"اللاذقية",level:32}
+]};
+let game;
+try{
+game=JSON.parse(localStorage.getItem("worldAliveSave"))||structuredClone(defaults);
+}catch(e){game=JSON.parse(JSON.stringify(defaults));}
+function save(){
+try{localStorage.setItem("worldAliveSave",JSON.stringify(game));}catch(e){}
+}
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+function number(n){return Number(n).toLocaleString("en-US");}
+function update(){
+document.getElementById("money").textContent=number(game.money);
+document.getElementById("population").textContent=number(game.population);
+document.getElementById("stability").textContent=game.stability+"%";
+document.getElementById("development").textContent=game.development+"%";
+renderCities();
+renderProjects();
+save();
+}
+function build(cost,name){
+if(game.money<cost){alert("الخزينة لا تحتوي على أموال كافية.");return;}
+game.money-=cost;
+game.development=Math.min(100,game.development+2);
+game.stability=Math.min(100,game.stability+1);
+game.projects.unshift({name,cost,date:new Date().toLocaleDateString("ar")});
+alert("تم تسجيل مشروع: "+name);
+update();
+}
+function renderProjects(){
+const el=document.getElementById("projects");
+el.innerHTML="";
+if(!game.projects.length){el.textContent="لا توجد مشاريع حتى الآن.";return;}
+game.projects.forEach(p=>{
+const d=document.createElement("div");
+d.className="item";
+d.textContent=p.name+" – التكلفة "+number(p.cost)+" – "+p.date;
+el.appendChild(d);
+});
+}
+function renderCities(){
+const el=document.getElementById("citiesList");
+el.innerHTML="";
+game.cities.forEach((c,i)=>{
+const d=document.createElement("div");
+d.className="city";
+const title=document.createElement("h3");
+title.textContent=c.name;
+const level=document.createElement("p");
+level.textContent="مستوى التنمية: "+c.level+"%";
+const b=document.createElement("button");
+b.textContent="تطوير المدينة – 50,000";
+b.onclick=()=>developCity(i);
+d.append(title,level,b);
+el.appendChild(d);
+});
+}
+function developCity(i){
+if(game.money<50000){alert("لا توجد أموال كافية.");return;}
+game.money-=50000;
+game.cities[i].level=Math.min(100,game.cities[i].level+5);
+game.development=Math.min(100,game.development+1);
+update();
+}
+function cityInfo(name){
+const c=game.cities.find(x=>x.name===name);
+document.getElementById("cityInfo").textContent=
+"مدينة "+c.name+" – مستوى التنمية الحالي "+c.level+"%. يمكن تطوير المدينة عبر قسم المدن.";
+}
+update();
+</script>
+</body>
+</html>
