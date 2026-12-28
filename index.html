@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -11,858 +11,961 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071321;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:20px;background:linear-gradient(120deg,#102d45,#071321);border-bottom:2px solid #21cbb1}
-header h1{color:#36dec3;margin:0;font-size:28px}
-header p{color:#b6d6e4}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px;background:#0b1c2b;position:sticky;top:0;z-index:1000}
-button{border:1px solid #27758b;background:#16435a;color:white;padding:11px 15px;border-radius:8px;cursor:pointer;font-size:14px}
-button:hover,button.active{background:#087e83}
-main{max-width:1250px;margin:auto;padding:14px}
+body{margin:0;background:#071321;color:#edf5ff;font-family:Arial,sans-serif}
+header{background:#0d2034;padding:15px;text-align:center;border-bottom:1px solid #29435d}
+header h1{margin:0;color:#55d6be;font-size:23px}
+header p{margin:7px 0 0;color:#b8c9da}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px;background:#0a1929;position:sticky;top:0;z-index:1000}
+button,select{background:#17334d;color:white;border:1px solid #355875;padding:10px 13px;border-radius:8px;cursor:pointer}
+button:hover{background:#246080}
+button.active{background:#087e79;border-color:#42d7bd}
+main{max-width:1250px;margin:auto;padding:15px}
 .page{display:none}
 .page.active{display:block}
-.panel{background:#102438;border:1px solid #203f56;padding:18px;border-radius:13px;margin-bottom:15px}
-h2{color:#39d8c0}
-h3{color:#8edbcf}
-.hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#123b50,#091b2b);border-radius:15px}
-.hero h2{font-size:30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.tile{background:#142f45;border:1px solid #2a5369;padding:16px;border-radius:12px;margin-bottom:10px}
-.tile .emoji{font-size:30px}
-.info{color:#a9c8d7;line-height:1.9}
-input,select,textarea{background:#071725;color:white;border:1px solid #367187;padding:12px;border-radius:8px;width:100%;margin:7px 0}
-textarea{min-height:90px}
-#city3d{width:100%;height:480px;border-radius:12px;overflow:hidden;background:#091725;position:relative;touch-action:pan-y}
-#city3d canvas{display:block;touch-action:none}
-#map{height:440px;width:100%;border-radius:10px}
-.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}
-.control-pad{display:grid;grid-template-columns:repeat(3,55px);gap:5px;justify-content:center;margin:15px;direction:ltr}
-.control-pad button{height:48px;font-size:20px;touch-action:none;user-select:none}
-#loading{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;background:#091725;z-index:5;color:#39d8c0}
-#hud{position:absolute;top:10px;right:10px;background:#071321dd;padding:10px;border-radius:8px;z-index:6;font-size:13px;pointer-events:none}
-.hidden{display:none!important}
-.stat{font-size:23px;color:#39d8c0;font-weight:bold}
-.bar{height:12px;background:#071725;border-radius:10px;overflow:hidden;margin:8px 0 15px}
-.bar span{display:block;height:100%;background:#21cbb1;width:50%}
-.timeline{border-right:3px solid #21cbb1;padding-right:18px}
-.event{background:#142f45;padding:14px;margin:12px 0;border-radius:9px}
-.event strong{color:#39d8c0}
-footer{text-align:center;padding:25px;color:#9cb7c8}
-.small{font-size:12px;color:#9cb7c8}
+.panel{background:#10243a;border:1px solid #29445f;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{color:#55d6be;margin-top:0}
+h3{color:#c3e6f4}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{background:#142e48;padding:15px;border-radius:10px;border:1px solid #31516c}
+.stat strong{display:block;font-size:22px;color:#55d6be;margin-top:8px}
+#map{height:470px;border-radius:12px;z-index:1}
+#scene{height:500px;background:#091522;border-radius:12px;overflow:hidden;position:relative}
+#scene canvas{display:block;width:100%;height:100%;touch-action:none}
+input,textarea{width:100%;padding:11px;background:#091a2b;color:white;border:1px solid #35516b;border-radius:8px;margin:6px 0}
+.item{background:#142e48;padding:13px;border-radius:9px;margin:8px 0;border-right:3px solid #55d6be}
+.small{color:#9eb4c9;font-size:13px}
+footer{text-align:center;padding:25px;color:#8298ac}
+.badge{display:inline-block;background:#174d50;color:#8ff5dc;padding:4px 8px;border-radius:20px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#message{position:fixed;bottom:15px;left:15px;background:#087e79;color:white;padding:12px;border-radius:9px;display:none;z-index:3000}
+#gameInfo{position:absolute;top:10px;left:10px;background:#071321dd;padding:10px;border-radius:8px;z-index:5;font-size:13px;pointer-events:none}
+#touchControls{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;z-index:6;pointer-events:none}
+#touchControls button{pointer-events:auto;width:52px;height:48px;padding:5px;background:#102e48dd;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:5px}
+.pad button:nth-child(1){grid-column:2}
+.pad button:nth-child(2){grid-column:1;grid-row:2}
+.pad button:nth-child(3){grid-column:2;grid-row:2}
+.pad button:nth-child(4){grid-column:3;grid-row:2}
+#touchControls .actionPad{display:flex;gap:6px}
+@media(min-width:800px){#touchControls{opacity:.55}}
+@media(max-width:600px){
+nav button{font-size:12px;padding:8px}
+#map{height:350px}
+#scene{height:420px}
+}
 </style>
 </head>
-
 <body>
 
 <header>
-<h1>🌍 WORLD ALIVE</h1>
-<p>THE ORIGIN 3D – العالم الحي</p>
-<p>التاريخ • المدن • الحكومة • الاقتصاد • المستقبل</p>
-<select id="language" onchange="changeLanguage()" style="max-width:230px">
-<option value="ar">العربية</option>
-<option value="ku">Kurdî – Kurmancî</option>
-<option value="en">English</option>
-<option value="tr">Türkçe</option>
-<option value="fr">Français</option>
-<option value="de">Deutsch</option>
-<option value="ru">Русский</option>
-</select>
+<h1>🌍 WORLD ALIVE – THE ORIGIN 3D</h1>
+<p id="subtitle">العالم الحي – بناء المستقبل</p>
 </header>
 
-<nav>
-<button class="active" onclick="showPage('home',this)" data-i="home">الرئيسية</button>
-<button onclick="showPage('world',this)" data-i="world">العالم 3D</button>
-<button onclick="showPage('mapPage',this)" data-i="map">الخريطة</button>
-<button onclick="showPage('cities',this)" data-i="cities">المدن</button>
-<button onclick="showPage('history',this)" data-i="history">التاريخ</button>
-<button onclick="showPage('government',this)" data-i="government">الحكومة</button>
-<button onclick="showPage('economy',this)" data-i="economy">الاقتصاد</button>
-<button onclick="showPage('missions',this)" data-i="missions">المهمات</button>
-<button onclick="showPage('projects',this)" data-i="projects">المشاريع</button>
-<button onclick="showPage('memory',this)" data-i="memory">الذاكرة</button>
-<button onclick="showPage('settings',this)" data-i="settings">الإعدادات</button>
+<nav id="navigation">
+<button class="active" data-page="home">الرئيسية</button>
+<button data-page="world">العالم 3D</button>
+<button data-page="mapPage">الخريطة</button>
+<button data-page="cities">المدن</button>
+<button data-page="government">الحكومة</button>
+<button data-page="economy">الاقتصاد</button>
+<button data-page="projects">المشاريع</button>
+<button data-page="missions">المهمات</button>
+<button data-page="history">التاريخ</button>
+<button data-page="diplomacy">العلاقات الدولية</button>
+<button data-page="memory">الذاكرة</button>
+<button data-page="settings">الإعدادات</button>
 </nav>
 
 <main>
 
 <section id="home" class="page active">
-<div class="hero">
-<h2>أهلاً بك في العالم الحي 🌍</h2>
-<p>ابدأ رحلتك من تاريخ سوريا عام 2011، واستكشف المدن وأدر المشاريع وابنِ المستقبل.</p>
-<button onclick="showPage('world')">ابدأ التجول</button>
-<button onclick="showPage('history')">ابدأ الرحلة التاريخية</button>
-</div>
-
-<div class="grid" style="margin-top:15px">
-<div class="tile"><div class="emoji">🏙️</div><h3>العالم ثلاثي الأبعاد</h3><p>استكشف المدينة الافتراضية.</p></div>
-<div class="tile"><div class="emoji">📚</div><h3>التاريخ</h3><p>أحداث سوريا من 2011 إلى 2026.</p></div>
-<div class="tile"><div class="emoji">🏛️</div><h3>الحكومة</h3><p>إدارة المؤسسات والوزارات.</p></div>
-<div class="tile"><div class="emoji">💰</div><h3>الاقتصاد</h3><p>إدارة الميزانية والمشاريع.</p></div>
-<div class="tile"><div class="emoji">🤝</div><h3>العلاقات الدولية</h3><p>التعاون الإنساني والدبلوماسي.</p></div>
-<div class="tile"><div class="emoji">🕊️</div><h3>ذاكرة الإنسان</h3><p>حفظ الذاكرة والكرامة الإنسانية.</p></div>
-</div>
-
 <div class="panel">
-<h2>📊 حالة الدولة الافتراضية</h2>
-<div class="grid">
-<div class="tile">الاستقرار <div class="stat" id="stabilityHome">50%</div></div>
-<div class="tile">التنمية <div class="stat" id="developmentHome">35%</div></div>
-<div class="tile">رضا السكان <div class="stat" id="peopleHome">50%</div></div>
-<div class="tile">الخزينة <div class="stat" id="treasuryHome">10000</div></div>
+<h2>مرحباً بك في العالم الحي</h2>
+<p>محاكاة تفاعلية لإدارة المدن والتنمية والاقتصاد والحكومة والعلاقات الإنسانية. أنت تدير القرارات وتتابع أثرها على حياة السكان.</p>
+<span class="badge">نسخة تجريبية قابلة للتطوير</span>
 </div>
-<p class="info">هذه مؤشرات محاكاة افتراضية وليست بيانات واقعية عن سوريا.</p>
+<div class="grid">
+<div class="stat">الخزينة<strong id="money">100000</strong><span>دولار افتراضي</span></div>
+<div class="stat">السكان<strong id="population">23000000</strong><span>تقدير افتراضي داخل اللعبة</span></div>
+<div class="stat">الاستقرار<strong id="stability">55%</strong></div>
+<div class="stat">التنمية<strong id="development">25%</strong></div>
+<div class="stat">اليوم داخل اللعبة<strong id="day">1</strong></div>
+</div>
+<div class="panel">
+<h2>ماذا تريد أن تفعل؟</h2>
+<div class="actions">
+<button onclick="showPage('mapPage')">استكشف الخريطة</button>
+<button onclick="showPage('government')">إدارة الحكومة</button>
+<button onclick="showPage('economy')">إدارة الاقتصاد</button>
+<button onclick="showPage('missions')">ابدأ مهمة</button>
+<button onclick="showPage('world')">ادخل العالم 3D</button>
+</div>
 </div>
 </section>
 
 <section id="world" class="page">
 <div class="panel">
-<h2>🏙️ كوباني – العالم ثلاثي الأبعاد</h2>
-<p class="info">مدينة افتراضية مستوحاة من المدن السورية. اسحب المشهد لتغيير زاوية المشاهدة، أو اختر وضع التجول.</p>
-<div id="city3d">
-<div id="loading">جاري تحميل العالم ثلاثي الأبعاد...</div>
-<div id="hud">WORLD ALIVE<br>وضع المشاهدة</div>
+<h2>🏙️ العالم ثلاثي الأبعاد</h2>
+<p>تجول في المدينة التجريبية، وبدّل بين المشي والسيارة والدراجة. استخدم لوحة المفاتيح أو أزرار الهاتف.</p>
+<div id="scene">
+<div id="gameInfo">الوضع: مشاهدة</div>
+<div id="touchControls">
+<div class="pad">
+<button data-key="w">▲</button>
+<button data-key="a">◀</button>
+<button data-key="s">▼</button>
+<button data-key="d">▶</button>
 </div>
-<div class="controls">
-<button onclick="setMode('view')">👁️ المشاهدة</button>
-<button onclick="setMode('walk')">🚶 التجول</button>
-<button onclick="setMode('car')">🚗 السيارة</button>
-<button onclick="setMode('bike')">🏍️ الدراجة</button>
-<button onclick="resetWorld()">إعادة المشهد</button>
+<div class="actionPad">
+<button data-key=" " title="توقف">■</button>
+<button id="lookButton" title="تبديل الكاميرا">👁</button>
 </div>
-<div class="control-pad" id="pad">
-<div></div><button data-key="KeyW">⬆️</button><div></div>
-<button data-key="KeyA">⬅️</button>
-<button data-key="KeyS">⬇️</button>
-<button data-key="KeyD">➡️</button>
 </div>
-<p class="info">الكمبيوتر: W A S D للتحرك. الهاتف: استخدم أزرار الحركة.</p>
+</div>
+<div class="actions">
+<button onclick="setCameraMode('view')">وضع المشاهدة</button>
+<button onclick="setCameraMode('walk')">وضع التجول</button>
+<button onclick="setCameraMode('car')">السيارة</button>
+<button onclick="setCameraMode('bike')">الدراجة</button>
+<button onclick="toggleCamera()">تبديل الكاميرا</button>
+</div>
+<p class="small">التحكم: W A S D أو الأسهم. على الهاتف استخدم أزرار الاتجاهات. اسحب داخل المشهد لتدوير الكاميرا.</p>
+<p class="small">المشهد مدينة تجريبية ثلاثية الأبعاد، وليس خريطة حقيقية أو نموذجاً دقيقاً لكوباني.</p>
 </div>
 </section>
 
 <section id="mapPage" class="page">
 <div class="panel">
-<h2>🗺️ خريطة المدن السورية</h2>
+<h2>🗺️ خريطة سوريا</h2>
+<p>اختر مدينة لعرض موقعها ومعلوماتها.</p>
 <div id="map"></div>
-<p class="info">اضغط على علامات المدن لمعرفة أسمائها.</p>
+<div id="selectedCity" class="item">اختر مدينة من الخريطة.</div>
 </div>
 </section>
 
 <section id="cities" class="page">
 <div class="panel">
-<h2>🏘️ مدن سوريا</h2>
-<div class="grid" id="cityList"></div>
-</div>
-</section>
-
-<section id="history" class="page">
-<div class="panel">
-<h2>📚 تاريخ سوريا – 2011 إلى 2026</h2>
-<p class="info">قسم توثيقي تاريخي. الأحداث التاريخية منفصلة عن القرارات والسيناريوهات الافتراضية داخل اللعبة.</p>
-<div class="timeline" id="timeline"></div>
-</div>
-
-<div class="panel">
-<h2>⭐ فصل كوباني 2014</h2>
-<p class="info">يتناول هذا الفصل أحداث كوباني في سياقها التاريخي والإنساني، وصمود السكان، والنزوح، والمساعدات، والتضامن الدولي.</p>
-
-<div class="event">
-<strong>أهل كوباني</strong>
-<p>حياة السكان اليومية، حماية العائلات، التمسك بالمدينة، والتضامن المجتمعي.</p>
-</div>
-<div class="event">
-<strong>وحدات حماية الشعب YPG</strong>
-<p>دورها التاريخي في الدفاع عن كوباني ضمن سياق الأحداث الموثقة.</p>
-</div>
-<div class="event">
-<strong>التحالف الدولي ضد داعش</strong>
-<p>دور التحالف الدولي بقيادة الولايات المتحدة في الحملة ضد داعش، والتنسيق والدعم المقدم خلال أحداث كوباني.</p>
-</div>
-<div class="event">
-<strong>إقليم كردستان العراق</strong>
-<p>التضامن والمساندة عبر الحدود، والجانب الإنساني والسياسي للأحداث.</p>
-</div>
-<div class="event">
-<strong>المساعدات الإنسانية</strong>
-<p>النازحون، الغذاء، الدواء، الإيواء، وحماية المدنيين.</p>
-</div>
-<div class="event">
-<strong>ما بعد الأزمة</strong>
-<p>عودة الحياة وإعادة الإعمار والتعليم والخدمات.</p>
-</div>
-<p class="small">هذا الفصل للتوثيق والمحاكاة التاريخية والإنسانية، وليس دليلاً على تنفيذ عمليات عسكرية.</p>
+<h2>المدن السورية</h2>
+<div id="cityList" class="grid"></div>
 </div>
 </section>
 
 <section id="government" class="page">
 <div class="panel">
-<h2>🏛️ الحكومة وإدارة الدولة</h2>
-<p class="info">نظام محاكاة لإدارة المؤسسات والوزارات. الشخصيات الإدارية التالية خيالية باستثناء الشخصيات العامة المذكورة في السياق التاريخي.</p>
-<div class="tile">
-<h3>رئيس سوريا – أحمد الشرع</h3>
-<p>شخصية عامة مرتبطة بالسياق السياسي السوري في المرحلة الحالية من اللعبة.</p>
+<h2>🏛️ إدارة الحكومة</h2>
+<p>إدارة افتراضية للوزارات والخدمات العامة. الشخصيات الواردة خيالية لأغراض المحاكاة.</p>
+<div id="ministries" class="grid"></div>
 </div>
-<div class="tile">
-<h3>مظلوم عبدي</h3>
-<p>شخصية سياسية مرتبطة بشمال وشرق سوريا، وتظهر في سياق الحوار السياسي والتاريخي.</p>
-</div>
-<h3>الوزارات الافتراضية</h3>
-<div class="grid" id="ministries"></div>
-</div>
-
 <div class="panel">
-<h2>📜 قرارات الحكومة</h2>
-<p class="info">اختر قراراً وشاهد تأثيره الافتراضي على مؤشرات الدولة.</p>
-<div class="grid">
-<button onclick="decision('education')">تطوير التعليم</button>
-<button onclick="decision('health')">دعم الصحة</button>
-<button onclick="decision('jobs')">توفير فرص العمل</button>
-<button onclick="decision('rebuild')">إعادة إعمار المدن</button>
-<button onclick="decision('dialogue')">الحوار الوطني</button>
-<button onclick="decision('aid')">دعم المساعدات الإنسانية</button>
+<h2>مجلس الوزراء</h2>
+<p>اتخذ قراراً حكومياً وشاهد تأثيره الافتراضي.</p>
+<div class="actions">
+<button onclick="governmentDecision('services')">تحسين الخدمات</button>
+<button onclick="governmentDecision('education')">دعم التعليم</button>
+<button onclick="governmentDecision('health')">دعم الصحة</button>
+<button onclick="governmentDecision('jobs')">خلق فرص عمل</button>
 </div>
-<p id="decisionMessage" class="info"></p>
 </div>
 </section>
 
 <section id="economy" class="page">
 <div class="panel">
-<h2>💰 الاقتصاد الافتراضي</h2>
-<p class="info">الرصيد الافتراضي داخل اللعبة فقط.</p>
-<div class="stat" id="balance">10000</div>
-<p>الخزينة الافتراضية</p>
+<h2>💰 الاقتصاد والخزينة</h2>
 <div class="grid">
-<div class="tile">الاستقرار <div class="stat" id="stability">50%</div><div class="bar"><span id="stabilityBar"></span></div></div>
-<div class="tile">التنمية <div class="stat" id="development">35%</div><div class="bar"><span id="developmentBar"></span></div></div>
-<div class="tile">رضا السكان <div class="stat" id="people">50%</div><div class="bar"><span id="peopleBar"></span></div></div>
+<div class="stat">الخزينة<strong id="money2">100000</strong></div>
+<div class="stat">الإيرادات<strong id="income">5000</strong></div>
+<div class="stat">المصروفات<strong id="expenses">3000</strong></div>
 </div>
-<button onclick="earnMoney()">إيرادات افتراضية +500</button>
-<button onclick="spendMoney()">إنفاق على الخدمات -1000</button>
-<p id="economyMessage" class="info"></p>
+<div class="actions">
+<button onclick="collectIncome()">تحصيل الإيرادات الافتراضية</button>
+<button onclick="payExpenses()">دفع المصروفات</button>
+<button onclick="advanceDay()">انتقال إلى يوم جديد</button>
 </div>
-</section>
-
-<section id="missions" class="page">
-<div class="panel">
-<h2>🎯 المهمات</h2>
-<p class="info">أكمل المهمات المدنية والتنموية للحصول على نقاط افتراضية.</p>
-<div id="missionList"></div>
-<p class="stat" id="missionScore">النقاط: 0</p>
+<p class="small">الأرقام افتراضية داخل اللعبة وليست بيانات اقتصادية حقيقية.</p>
 </div>
 </section>
 
 <section id="projects" class="page">
 <div class="panel">
-<h2>🏗️ المشاريع</h2>
-<input id="projectName" placeholder="اسم المشروع">
-<select id="projectType">
-<option>تجاري</option><option>زراعي</option><option>تعليمي</option>
-<option>خدمي</option><option>عمراني</option>
-</select>
-<button onclick="createProject()">إضافة مشروع</button>
-<div id="projectList"></div>
+<h2>🏗️ المشاريع التنموية</h2>
+<p>اختر مشروعاً لتنفيذه. لكل مشروع تكلفة وتأثير افتراضي.</p>
+<div id="projectList" class="grid"></div>
+</div>
+</section>
+
+<section id="missions" class="page">
+<div class="panel">
+<h2>🎯 المهمات والأحداث</h2>
+<p>مهمات مدنية وإنسانية وتنموية. تتغير المؤشرات بحسب قراراتك.</p>
+<div id="missionList"></div>
+</div>
+</section>
+
+<section id="history" class="page">
+<div class="panel">
+<h2>📜 الخط الزمني: سوريا 2011–2026</h2>
+<p>عرض تاريخي تعليمي عام. الأحداث التاريخية منفصلة عن قرارات اللاعب الافتراضية.</p>
+<div id="timeline"></div>
+</div>
+<div class="panel">
+<h2>كوباني 2014</h2>
+<p>قسم تاريخي عن معاناة المدنيين وصمود السكان، والنزوح، والمساعدات الإنسانية، والتضامن الدولي، ثم جهود التعافي وإعادة الإعمار.</p>
+<p>يتناول القسم أيضاً دور وحدات حماية الشعب (YPG)، ومظلوم عبدي، وأهالي كوباني، ودعم إقليم كردستان العراق، والتحالف الدولي ضد تنظيم داعش بقيادة الولايات المتحدة، في سياق تاريخي عام.</p>
+<p>الهدف هو توثيق التاريخ وفهم حماية المدنيين والإغاثة والتعاون، وليس تمجيد الحرب أو العنف.</p>
+</div>
+</section>
+
+<section id="diplomacy" class="page">
+<div class="panel">
+<h2>🌐 العلاقات الدولية والدبلوماسية</h2>
+<p>إدارة العلاقات الافتراضية مع الجهات الدولية. لا تمثل المؤشرات التالية قياساً للعلاقات الحقيقية.</p>
+<div id="relations"></div>
+</div>
+<div class="panel">
+<h3>خيارات دبلوماسية</h3>
+<div class="actions">
+<button onclick="diplomacyAction('aid')">طلب دعم إنساني</button>
+<button onclick="diplomacyAction('dialogue')">فتح حوار دبلوماسي</button>
+<button onclick="diplomacyAction('rebuild')">اقتراح تعاون لإعادة الإعمار</button>
+</div>
 </div>
 </section>
 
 <section id="memory" class="page">
 <div class="panel">
-<h2>🕊️ ذاكرة الشهداء والضحايا</h2>
-<p class="info">مساحة إنسانية لتوثيق ذكرى جميع الضحايا والشهداء من مختلف الأطراف، باحترام وكرامة ودون تمييز.</p>
-<h3>لن ننسى الإنسان</h3>
-<p>الذاكرة والتاريخ والكرامة الإنسانية.</p>
-<textarea id="memoryText" placeholder="اكتب نصاً توثيقياً أو رسالة إنسانية..."></textarea>
-<button onclick="saveMemory()">حفظ النص على هذا الجهاز</button>
-<p id="memoryMessage" class="info"></p>
+<h2>🕊️ ذاكرة وتكريم الضحايا</h2>
+<p>مساحة إنسانية تحفظ ذكرى المدنيين والضحايا والمتضررين من مختلف الأطراف، دون تمييز أو تمجيد للعنف.</p>
+<div id="memories"></div>
+<textarea id="memoryText" placeholder="اكتب رسالة تذكارية أو عبارة للسلام..."></textarea>
+<button onclick="addMemory()">إضافة إلى سجل الذاكرة</button>
 </div>
 </section>
 
 <section id="settings" class="page">
 <div class="panel">
 <h2>⚙️ الإعدادات</h2>
-<label>سرعة الحركة</label>
-<select id="speed">
-<option value="0.15">بطيئة</option>
-<option value="0.3" selected>متوسطة</option>
-<option value="0.6">سريعة</option>
+<label>لغة الواجهة</label>
+<select id="language" onchange="changeLanguage(this.value)">
+<option value="ar">العربية</option>
+<option value="ku">Kurmancî – Kurdish</option>
+<option value="en">English</option>
+<option value="tr">Türkçe</option>
+<option value="fr">Français</option>
+<option value="de">Deutsch</option>
+<option value="ru">Русский</option>
 </select>
-<label>جودة المشهد</label>
-<select id="quality">
-<option value="1">عالية</option>
-<option value="0.7">متوسطة</option>
-</select>
-<button onclick="resetWorld()">إعادة ضبط العالم</button>
+<div class="actions">
+<button onclick="saveGame()">حفظ التقدم</button>
+<button onclick="loadGame()">تحميل الحفظ</button>
+<button onclick="resetGame()">إعادة اللعبة من البداية</button>
+</div>
+<p class="small">يُحفظ التقدم على هذا الجهاز والمتصفح باستخدام التخزين المحلي.</p>
 </div>
 </section>
 
 </main>
-
-<footer>
-<h3>WORLD ALIVE – THE ORIGIN 3D</h3>
-<p>العالم الحي – بناء المستقبل</p>
-<p>© 2026</p>
-</footer>
+<footer>WORLD ALIVE – THE ORIGIN 3D | مشروع محاكاة تعليمي وتنموي</footer>
+<div id="message"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
-// =========================
-// LANGUAGE
-// =========================
+"use strict";
 
-const translations={
-ar:{home:"الرئيسية",world:"العالم 3D",map:"الخريطة",cities:"المدن",history:"التاريخ",government:"الحكومة",economy:"الاقتصاد",missions:"المهمات",projects:"المشاريع",memory:"الذاكرة",settings:"الإعدادات"},
-en:{home:"Home",world:"3D World",map:"Map",cities:"Cities",history:"History",government:"Government",economy:"Economy",missions:"Missions",projects:"Projects",memory:"Memorial",settings:"Settings"},
-ku:{home:"Destpêk",world:"Cîhana 3D",map:"Nexşe",cities:"Bajar",history:"Dîrok",government:"Hikûmet",economy:"Aborî",missions:"Erk",projects:"Proje",memory:"Bîranîn",settings:"Mîheng"},
-tr:{home:"Ana Sayfa",world:"3D Dünya",map:"Harita",cities:"Şehirler",history:"Tarih",government:"Hükümet",economy:"Ekonomi",missions:"Görevler",projects:"Projeler",memory:"Anma",settings:"Ayarlar"},
-fr:{home:"Accueil",world:"Monde 3D",map:"Carte",cities:"Villes",history:"Histoire",government:"Gouvernement",economy:"Économie",missions:"Missions",projects:"Projets",memory:"Mémoire",settings:"Paramètres"},
-de:{home:"Startseite",world:"3D Welt",map:"Karte",cities:"Städte",history:"Geschichte",government:"Regierung",economy:"Wirtschaft",missions:"Aufgaben",projects:"Projekte",memory:"Gedenken",settings:"Einstellungen"},
-ru:{home:"Главная",world:"3D мир",map:"Карта",cities:"Города",history:"История",government:"Правительство",economy:"Экономика",missions:"Задания",projects:"Проекты",memory:"Память",settings:"Настройки"}
-};
-
-function changeLanguage(){
- const lang=document.getElementById("language").value;
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- document.querySelectorAll("[data-i]").forEach(el=>{
-  const key=el.dataset.i;
-  if(translations[lang]&&translations[lang][key])el.textContent=translations[lang][key];
- });
-}
-
-// =========================
-// NAVIGATION
-// =========================
-
-function showPage(id,btn){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- const page=document.getElementById(id);
- if(!page)return;
- page.classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(btn)btn.classList.add("active");
- if(id==="world"){startWorld();setTimeout(resizeWorld,150)}
- if(id==="mapPage")initMap();
-}
-
-// =========================
-// CITIES
-// =========================
-
+/* بيانات المدن */
 const cities=[
- {name:"كوباني",lat:36.890,lng:38.354,icon:"🏙️"},
- {name:"حلب",lat:36.202,lng:37.134,icon:"🏛️"},
- {name:"دمشق",lat:33.513,lng:36.292,icon:"🕌"},
- {name:"درعا",lat:32.618,lng:36.102,icon:"🌳"},
- {name:"الرقة",lat:35.952,lng:39.008,icon:"🌆"},
- {name:"الحسكة",lat:36.502,lng:40.747,icon:"🌳"},
- {name:"منبج",lat:36.528,lng:37.956,icon:"🏘️"},
- {name:"عفرين",lat:36.511,lng:36.869,icon:"🌲"},
- {name:"إدلب",lat:35.930,lng:36.633,icon:"🏙️"},
- {name:"حمص",lat:34.732,lng:36.713,icon:"🏛️"},
- {name:"حماة",lat:35.132,lng:36.752,icon:"🌉"},
- {name:"دير الزور",lat:35.336,lng:40.140,icon:"🌊"},
- {name:"طرطوس",lat:34.889,lng:35.886,icon:"🌊"},
- {name:"اللاذقية",lat:35.531,lng:35.790,icon:"🏖️"}
+{name:"دمشق",lat:33.5138,lng:36.2765,info:"العاصمة السورية"},
+{name:"حلب",lat:36.2021,lng:37.1343,info:"مدينة تاريخية وتجارية"},
+{name:"كوباني",lat:36.8909,lng:38.3535,info:"مدينة سورية على الحدود التركية"},
+{name:"درعا",lat:32.6189,lng:36.1021,info:"مدينة جنوب سوريا"},
+{name:"الرقة",lat:35.9528,lng:39.0079,info:"مدينة على نهر الفرات"},
+{name:"الحسكة",lat:36.5024,lng:40.7477,info:"مدينة في شمال شرق سوريا"},
+{name:"منبج",lat:36.5281,lng:37.9549,info:"مدينة في ريف حلب"},
+{name:"عفرين",lat:36.5119,lng:36.8695,info:"مدينة في شمال غرب سوريا"},
+{name:"إدلب",lat:35.9306,lng:36.6339,info:"مدينة في شمال غرب سوريا"},
+{name:"حمص",lat:34.7324,lng:36.7137,info:"مدينة وسط سوريا"},
+{name:"حماة",lat:35.1318,lng:36.7515,info:"مدينة على نهر العاصي"},
+{name:"دير الزور",lat:35.3359,lng:40.1408,info:"مدينة على نهر الفرات"},
+{name:"طرطوس",lat:34.8890,lng:35.8866,info:"مدينة ساحلية"},
+{name:"اللاذقية",lat:35.5317,lng:35.7901,info:"مدينة ساحلية"}
 ];
 
-document.getElementById("cityList").innerHTML=cities.map((c,i)=>`
-<div class="tile">
-<div class="emoji">${c.icon}</div>
-<h3>${c.name}</h3>
-<p class="info">مدينة سورية</p>
-<button onclick="showCityOnMap(${i})">عرض على الخريطة</button>
-</div>`).join("");
-
-// =========================
-// MAP
-// =========================
-
-let mapInitialized=false,gameMap;
-
-function initMap(){
- if(mapInitialized){setTimeout(()=>gameMap.invalidateSize(),200);return}
- const el=document.getElementById("map");
- if(!window.L){el.textContent="تعذر تحميل الخريطة. تحقق من الإنترنت.";return}
- gameMap=L.map("map").setView([35.5,38.5],7);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  maxZoom:19,attribution:"© OpenStreetMap"
- }).addTo(gameMap);
- cities.forEach(c=>L.marker([c.lat,c.lng]).addTo(gameMap).bindPopup(c.name+" – سوريا"));
- mapInitialized=true;
- setTimeout(()=>gameMap.invalidateSize(),200);
-}
-
-function showCityOnMap(i){
- showPage("mapPage");
- initMap();
- setTimeout(()=>{
-  const c=cities[i];
-  gameMap.setView([c.lat,c.lng],12);
- },250);
-}
-
-// =========================
-// HISTORY
-// =========================
-
-const historicalEvents=[
- ["2011","بداية الاحتجاجات في درعا وتطور الأزمة السورية."],
- ["2012","اتساع الأزمة وتأثر مدن ومجتمعات سورية عديدة."],
- ["2013","تفاقم الأزمة الإنسانية والنزوح."],
- ["2014","أحداث كوباني ومواجهة تنظيم داعش والتضامن الدولي."],
- ["2015","استمرار الأزمات الإنسانية وتطور الجهود الدولية."],
- ["2016","تغيرات ميدانية وسياسية وإنسانية في عدة مناطق."],
- ["2017","تطورات في مناطق سورية متعددة."],
- ["2018","تغيرات سياسية وميدانية واستمرار الاحتياجات الإنسانية."],
- ["2019","تطورات في شمال وشرق سوريا ومناطق أخرى."],
- ["2020","تحديات صحية واقتصادية وإنسانية."],
- ["2021","استمرار جهود التعافي والخدمات المحلية."],
- ["2022","أزمات معيشية واحتياجات إنسانية."],
- ["2023","تحديات إنسانية واقتصادية إضافية."],
- ["2024","مرحلة تحولات سياسية كبيرة في سوريا."],
- ["2025","مرحلة انتقالية وتطورات سياسية ومؤسسية."],
- ["2026","سنة المحاكاة الحالية في اللعبة."]
+const ministries=[
+["وزارة الإدارة المحلية","وزير افتراضي: سامر"],
+["وزارة الصحة","وزيرة افتراضية: ليلى"],
+["وزارة التعليم","وزير افتراضي: آرام"],
+["وزارة الاقتصاد","وزيرة افتراضية: نور"],
+["وزارة الزراعة","وزير افتراضي: كمال"],
+["وزارة النقل","وزير افتراضي: رامي"],
+["وزارة الطاقة","وزيرة افتراضية: سارة"],
+["وزارة الثقافة","وزير افتراضي: دلال"]
 ];
 
-document.getElementById("timeline").innerHTML=historicalEvents.map(e=>`
-<div class="event"><strong>${e[0]}</strong><p>${e[1]}</p></div>
-`).join("");
-
-// =========================
-// GOVERNMENT
-// =========================
-
-const ministryNames=[
-"وزارة التعليم – الوزير سامر",
-"وزارة الصحة – الوزيرة ليلى",
-"وزارة الاقتصاد – الوزير كريم",
-"وزارة الزراعة – الوزير آزاد",
-"وزارة الخدمات – الوزيرة نور",
-"وزارة إعادة الإعمار – الوزير رامي",
-"وزارة البيئة – الوزيرة دلال",
-"وزارة الثقافة – الوزير آرام"
+const projects=[
+{name:"إعادة تأهيل المدارس",cost:12000,dev:5,stability:2},
+{name:"تطوير المستشفيات",cost:15000,dev:4,stability:5},
+{name:"تحسين الطرق",cost:10000,dev:4,stability:2},
+{name:"دعم الزراعة والري",cost:8000,dev:5,stability:1},
+{name:"مشروع مياه نظيفة",cost:9000,dev:3,stability:5},
+{name:"دعم فرص العمل",cost:11000,dev:5,stability:3},
+{name:"إعادة تأهيل الأسواق",cost:7000,dev:4,stability:2},
+{name:"دعم الطاقة المتجددة",cost:14000,dev:6,stability:1}
 ];
 
-document.getElementById("ministries").innerHTML=ministryNames.map(m=>`
-<div class="tile"><h3>🏛️ ${m}</h3><p class="info">شخصية إدارية خيالية داخل المحاكاة.</p></div>
-`).join("");
-
-// =========================
-// STATE MANAGEMENT
-// =========================
-
-let balance=10000;
-let stability=50;
-let development=35;
-let people=50;
-
-function clamp(v){return Math.max(0,Math.min(100,v))}
-
-function updateState(){
- document.getElementById("balance").textContent=balance.toLocaleString("en-US");
- document.getElementById("stability").textContent=stability+"%";
- document.getElementById("development").textContent=development+"%";
- document.getElementById("people").textContent=people+"%";
- document.getElementById("stabilityBar").style.width=stability+"%";
- document.getElementById("developmentBar").style.width=development+"%";
- document.getElementById("peopleBar").style.width=people+"%";
- document.getElementById("treasuryHome").textContent=balance.toLocaleString("en-US");
- document.getElementById("stabilityHome").textContent=stability+"%";
- document.getElementById("developmentHome").textContent=development+"%";
- document.getElementById("peopleHome").textContent=people+"%";
-}
-
-function earnMoney(){
- balance+=500;
- development=clamp(development+1);
- updateState();
- document.getElementById("economyMessage").textContent="تمت إضافة إيرادات افتراضية.";
-}
-
-function spendMoney(){
- if(balance<1000){
-  document.getElementById("economyMessage").textContent="الخزينة الافتراضية غير كافية.";
-  return;
- }
- balance-=1000;
- people=clamp(people+3);
- stability=clamp(stability+1);
- updateState();
- document.getElementById("economyMessage").textContent="تم تمويل الخدمات الافتراضية.";
-}
-
-function decision(type){
- const effects={
-  education:[0,5,4,0,"تم اعتماد برنامج تطوير التعليم."],
-  health:[0,3,5,0,"تم اعتماد برنامج دعم الصحة."],
-  jobs:[0,4,3,0,"تم اعتماد برنامج فرص العمل."],
-  rebuild:[-1000,5,4,2,"تم اعتماد برنامج إعادة الإعمار."],
-  dialogue:[0,1,2,6,"تم اعتماد برنامج الحوار الوطني."],
-  aid:[-500,2,4,4,"تم اعتماد برنامج المساعدات الإنسانية."]
- };
- const e=effects[type];
- if(balance<Math.abs(e[0])){
-  document.getElementById("decisionMessage").textContent="الخزينة غير كافية لهذا القرار.";
-  return;
- }
- balance+=e[0];
- development=clamp(development+e[1]);
- people=clamp(people+e[2]);
- stability=clamp(stability+e[3]);
- updateState();
- document.getElementById("decisionMessage").textContent=e[4];
-}
-
-// =========================
-// MISSIONS
-// =========================
+const timeline=[
+["2011","اندلاع الاحتجاجات في درعا وانتشار الاحتجاجات في مناطق سورية أخرى."],
+["2012","اتساع النزاع المسلح وتزايد النزوح والاحتياجات الإنسانية."],
+["2013","تدهور الأوضاع الإنسانية وتوسع سيطرة أطراف متعددة على مناطق مختلفة."],
+["2014","أحداث كوباني ومواجهة تنظيم داعش، وأزمة نزوح مدنيين واسعة."],
+["2015","استمرار المعارك وتطور الجهود الدولية ضد تنظيم داعش."],
+["2016","تغيرات ميدانية وسياسية واستمرار الأزمة الإنسانية."],
+["2017","تطورات سياسية وميدانية في مناطق عدة، واستمرار النزوح."],
+["2018","تغيرات في السيطرة على مناطق سورية واستمرار الاحتياجات الإنسانية."],
+["2019","تطورات في شمال شرق سوريا وملف النازحين."],
+["2020","أزمة اقتصادية وصحية وإنسانية متفاقمة."],
+["2021","استمرار التحديات المعيشية والإنسانية."],
+["2022","استمرار آثار النزاع والتحديات الاقتصادية والإنسانية."],
+["2023","زلزال مدمر في شمال سوريا وجنوب تركيا وجهود إغاثة واسعة."],
+["2024","تطورات سياسية وميدانية كبيرة في سوريا."],
+["2025","مرحلة انتقالية وتحديات تتعلق بالحكم والخدمات والتعافي."],
+["2026","إطار زمني للمحاكاة ومتابعة مسارات التعافي."]
+];
 
 const missions=[
- {name:"تطوير مدرسة",desc:"دعم التعليم في إحدى المدن.",reward:300},
- {name:"دعم مركز صحي",desc:"تحسين الخدمات الصحية.",reward:300},
- {name:"مشروع زراعي",desc:"تطوير الإنتاج الزراعي.",reward:400},
- {name:"مساعدة عائلات",desc:"دعم الاحتياجات الإنسانية.",reward:500},
- {name:"إعادة تأهيل طريق",desc:"تحسين البنية التحتية.",reward:400},
- {name:"مبادرة حوار",desc:"تعزيز التعاون المجتمعي.",reward:300}
+{name:"تأمين المياه للمدينة",desc:"خصص موارد لتحسين وصول المياه النظيفة للسكان.",cost:4000,reward:3,type:"stability"},
+{name:"إعادة فتح مدرسة",desc:"ادعم التعليم وإعادة تأهيل المدارس.",cost:3500,reward:4,type:"development"},
+{name:"مساعدة الأسر النازحة",desc:"خصص دعماً إنسانياً للأسر المحتاجة.",cost:5000,reward:5,type:"stability"},
+{name:"تنشيط الأسواق المحلية",desc:"ادعم النشاط التجاري وفرص العمل.",cost:4500,reward:4,type:"development"}
 ];
-let missionScore=0;
-let completed=[];
 
+let state={
+money:100000,population:23000000,stability:55,development:25,
+day:1,income:5000,expenses:3000,completed:[],memories:[],
+relations:{humanitarian:40,diplomacy:35,reconstruction:30}
+};
+
+/* رسائل اللعبة */
+let messageTimer;
+function showMessage(text){
+const el=document.getElementById("message");
+el.textContent=text;
+el.style.display="block";
+clearTimeout(messageTimer);
+messageTimer=setTimeout(()=>el.style.display="none",2500);
+}
+
+/* التنقل */
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+const page=document.getElementById(id);
+if(!page)return;
+page.classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+
+if(id==="mapPage"){
+if(!map)initMap();
+setTimeout(()=>{if(map)map.invalidateSize()},150);
+}
+if(id==="world"){
+if(!renderer)init3D();
+else resize3D();
+}
+if(id==="cities")renderCities();
+if(id==="government")renderMinistries();
+if(id==="projects")renderProjects();
+if(id==="missions")renderMissions();
+if(id==="history")renderTimeline();
+if(id==="diplomacy")renderRelations();
+if(id==="memory")renderMemories();
+}
+document.querySelectorAll("nav button").forEach(b=>{
+b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+/* واجهة المؤشرات */
+function updateUI(){
+document.getElementById("money").textContent=state.money.toLocaleString();
+document.getElementById("money2").textContent=state.money.toLocaleString();
+document.getElementById("population").textContent=state.population.toLocaleString();
+document.getElementById("stability").textContent=state.stability+"%";
+document.getElementById("development").textContent=state.development+"%";
+document.getElementById("day").textContent=state.day;
+document.getElementById("income").textContent=state.income.toLocaleString();
+document.getElementById("expenses").textContent=state.expenses.toLocaleString();
+}
+
+/* المدن */
+function renderCities(){
+const box=document.getElementById("cityList");
+box.innerHTML="";
+cities.forEach(c=>{
+const d=document.createElement("div");
+d.className="item";
+const title=document.createElement("h3");
+title.textContent=c.name;
+const info=document.createElement("p");
+info.textContent=c.info;
+const btn=document.createElement("button");
+btn.textContent="عرض على الخريطة";
+btn.onclick=()=>{showPage("mapPage");setTimeout(()=>selectCity(c),300)};
+d.append(title,info,btn);
+box.appendChild(d);
+});
+}
+
+/* الخريطة */
+let map=null,markers={};
+function initMap(){
+if(map)return;
+if(typeof L==="undefined"){
+document.getElementById("map").textContent="تعذر تحميل الخريطة. تحقق من اتصال الإنترنت.";
+return;
+}
+map=L.map("map").setView([35.1,38.5],6);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+attribution:"© OpenStreetMap"
+}).addTo(map);
+cities.forEach(c=>{
+const marker=L.marker([c.lat,c.lng]).addTo(map).bindPopup(c.name);
+marker.on("click",()=>selectCity(c));
+markers[c.name]=marker;
+});
+}
+function selectCity(c){
+document.getElementById("selectedCity").innerHTML=
+"<h3>"+escapeHTML(c.name)+"</h3><p>"+escapeHTML(c.info)+"</p><p>الإحداثيات: "+c.lat+", "+c.lng+"</p>";
+if(map){
+map.setView([c.lat,c.lng],10);
+if(markers[c.name])markers[c.name].openPopup();
+}
+}
+
+/* الحكومة */
+function renderMinistries(){
+const box=document.getElementById("ministries");
+box.innerHTML="";
+ministries.forEach(m=>{
+const d=document.createElement("div");
+d.className="item";
+d.innerHTML="<h3>"+m[0]+"</h3><p>"+m[1]+"</p><span class='badge'>وزارة افتراضية</span>";
+box.appendChild(d);
+});
+}
+function governmentDecision(type){
+const choices={
+services:{cost:5000,stability:5,development:2,name:"تحسين الخدمات"},
+education:{cost:6000,stability:2,development:5,name:"دعم التعليم"},
+health:{cost:7000,stability:5,development:2,name:"دعم الصحة"},
+jobs:{cost:6500,stability:3,development:4,name:"خلق فرص عمل"}
+};
+const x=choices[type];
+if(!x)return;
+if(state.money<x.cost){showMessage("الخزينة لا تكفي لتنفيذ القرار.");return;}
+state.money-=x.cost;
+state.stability=Math.min(100,state.stability+x.stability);
+state.development=Math.min(100,state.development+x.development);
+updateUI();saveGame(false);
+showMessage("تم تنفيذ قرار: "+x.name);
+}
+
+/* المشاريع */
+function renderProjects(){
+const box=document.getElementById("projectList");
+box.innerHTML="";
+projects.forEach((p,i)=>{
+const d=document.createElement("div");
+d.className="item";
+d.innerHTML="<h3>"+p.name+"</h3><p>التكلفة: "+p.cost.toLocaleString()+"</p><p>تأثير التنمية: +"+p.dev+"%</p><button>تنفيذ المشروع</button>";
+d.querySelector("button").onclick=()=>buildProject(i);
+box.appendChild(d);
+});
+}
+function buildProject(i){
+const p=projects[i];
+if(state.completed.includes(i)){showMessage("هذا المشروع منفذ مسبقاً.");return;}
+if(state.money<p.cost){showMessage("لا توجد أموال كافية.");return;}
+state.money-=p.cost;
+state.development=Math.min(100,state.development+p.dev);
+state.stability=Math.min(100,state.stability+p.stability);
+state.completed.push(i);
+updateUI();saveGame(false);renderProjects();
+showMessage("تم تنفيذ المشروع: "+p.name);
+}
+
+/* الاقتصاد */
+function collectIncome(){
+state.money+=state.income;
+updateUI();saveGame(false);
+showMessage("تمت إضافة الإيرادات الافتراضية.");
+}
+function payExpenses(){
+if(state.money<state.expenses){showMessage("الخزينة لا تكفي.");return;}
+state.money-=state.expenses;
+updateUI();saveGame(false);
+showMessage("تم دفع المصروفات.");
+}
+function advanceDay(){
+state.day++;
+state.money+=state.income-state.expenses;
+state.stability=Math.min(100,Math.max(0,state.stability+(state.development>50?1:0)));
+updateUI();saveGame(false);
+showMessage("بدأ يوم جديد في المحاكاة.");
+}
+
+/* المهمات */
 function renderMissions(){
- document.getElementById("missionList").innerHTML=missions.map((m,i)=>`
- <div class="tile">
- <h3>${m.name}</h3><p>${m.desc}</p>
- <p>المكافأة الافتراضية: ${m.reward}</p>
- <button ${completed.includes(i)?"disabled":""} onclick="completeMission(${i})">
- ${completed.includes(i)?"تم الإنجاز":"إنجاز المهمة"}
- </button>
- </div>`).join("");
- document.getElementById("missionScore").textContent="النقاط: "+missionScore;
+const box=document.getElementById("missionList");
+box.innerHTML="";
+missions.forEach((m,i)=>{
+const done=state.completed.includes("m"+i);
+const d=document.createElement("div");
+d.className="item";
+d.innerHTML="<h3>"+m.name+"</h3><p>"+m.desc+"</p><p>التكلفة: "+m.cost+"</p>"+(done?"<span class='badge'>مكتملة</span>":"<button>تنفيذ المهمة</button>");
+if(!done)d.querySelector("button").onclick=()=>completeMission(i);
+box.appendChild(d);
+});
 }
-
 function completeMission(i){
- if(completed.includes(i))return;
- completed.push(i);
- missionScore+=missions[i].reward;
- balance+=missions[i].reward;
- people=clamp(people+2);
- development=clamp(development+2);
- updateState();
- renderMissions();
+const m=missions[i];
+if(state.money<m.cost){showMessage("الخزينة لا تكفي.");return;}
+state.money-=m.cost;
+state[m.type]=Math.min(100,state[m.type]+m.reward);
+state.completed.push("m"+i);
+updateUI();saveGame(false);renderMissions();
+showMessage("اكتملت المهمة بنجاح.");
 }
 
-// =========================
-// PROJECTS
-// =========================
-
-function createProject(){
- const name=document.getElementById("projectName").value.trim();
- const type=document.getElementById("projectType").value;
- if(!name){alert("اكتب اسم المشروع");return}
- const div=document.createElement("div");
- div.className="tile";
- const title=document.createElement("h3");
- title.textContent=name;
- const desc=document.createElement("p");
- desc.textContent="نوع المشروع: "+type;
- div.append(title,desc);
- document.getElementById("projectList").appendChild(div);
- document.getElementById("projectName").value="";
+/* التاريخ */
+function renderTimeline(){
+document.getElementById("timeline").innerHTML=timeline.map(t=>
+"<div class='item'><strong>"+t[0]+"</strong><p>"+t[1]+"</p></div>"
+).join("");
 }
 
-// =========================
-// MEMORY
-// =========================
-
-function saveMemory(){
- const value=document.getElementById("memoryText").value.trim();
- if(!value){document.getElementById("memoryMessage").textContent="اكتب النص أولاً.";return}
- try{
-  const old=localStorage.getItem("worldAliveMemory")||"";
-  localStorage.setItem("worldAliveMemory",old+"\n\n"+value);
-  document.getElementById("memoryMessage").textContent="تم حفظ النص على هذا الجهاز.";
- }catch(e){
-  document.getElementById("memoryMessage").textContent="تعذر الحفظ في المتصفح.";
- }
+/* العلاقات الدولية */
+function renderRelations(){
+const names={humanitarian:"التعاون الإنساني",diplomacy:"الحوار الدبلوماسي",reconstruction:"التعاون في إعادة الإعمار"};
+document.getElementById("relations").innerHTML=Object.keys(names).map(k=>
+"<div class='item'><h3>"+names[k]+"</h3><strong>"+state.relations[k]+" / 100</strong></div>"
+).join("");
+}
+function diplomacyAction(type){
+const actions={
+aid:{key:"humanitarian",cost:3000,amount:8,name:"طلب دعم إنساني"},
+dialogue:{key:"diplomacy",cost:1500,amount:7,name:"فتح حوار دبلوماسي"},
+rebuild:{key:"reconstruction",cost:4000,amount:9,name:"اقتراح تعاون لإعادة الإعمار"}
+};
+const a=actions[type];
+if(!a)return;
+if(state.money<a.cost){showMessage("الخزينة لا تكفي.");return;}
+state.money-=a.cost;
+state.relations[a.key]=Math.min(100,state.relations[a.key]+a.amount);
+updateUI();renderRelations();saveGame(false);
+showMessage("تم تسجيل المبادرة الافتراضية: "+a.name);
 }
 
-// =========================
-// 3D WORLD
-// =========================
+/* سجل الذاكرة */
+function addMemory(){
+const value=document.getElementById("memoryText").value.trim();
+if(!value)return;
+state.memories.push(value);
+document.getElementById("memoryText").value="";
+renderMemories();saveGame(false);
+showMessage("تمت إضافة الرسالة إلى الذاكرة.");
+}
+function renderMemories(){
+const box=document.getElementById("memories");
+box.innerHTML=state.memories.length?
+state.memories.map(x=>"<div class='item'>🕊️ "+escapeHTML(x)+"</div>").join(""):"<p>لا توجد رسائل بعد.</p>";
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 
-let scene,camera,renderer;
-let worldStarted=false;
+/* الحفظ */
+function saveGame(show=true){
+localStorage.setItem("worldAliveSave",JSON.stringify(state));
+if(show)showMessage("تم حفظ تقدم اللعبة.");
+}
+function loadGame(){
+const raw=localStorage.getItem("worldAliveSave");
+if(!raw)return;
+try{
+const saved=JSON.parse(raw);
+state={...state,...saved};
+state.relations={...state.relations,...(saved.relations||{})};
+updateUI();
+renderMemories();
+if(showMessage)showMessage("تم تحميل الحفظ.");
+}catch(e){showMessage("تعذر تحميل ملف الحفظ.");}
+}
+function resetGame(){
+if(!confirm("هل تريد إعادة اللعبة من البداية؟"))return;
+localStorage.removeItem("worldAliveSave");
+location.reload();
+}
+
+/* اللغات */
+const languageNames={
+ar:{subtitle:"العالم الحي – بناء المستقبل",home:"الرئيسية",world:"العالم 3D",mapPage:"الخريطة",cities:"المدن",government:"الحكومة",economy:"الاقتصاد",projects:"المشاريع",missions:"المهمات",history:"التاريخ",diplomacy:"العلاقات الدولية",memory:"الذاكرة",settings:"الإعدادات"},
+en:{subtitle:"The Living World – Building the Future",home:"Home",world:"3D World",mapPage:"Map",cities:"Cities",government:"Government",economy:"Economy",projects:"Projects",missions:"Missions",history:"History",diplomacy:"Diplomacy",memory:"Memorial",settings:"Settings"},
+ku:{subtitle:"Cîhana Zindî – Avakirina Pêşerojê",home:"Mal",world:"Cîhana 3D",mapPage:"Nexşe",cities:"Bajar",government:"Hikûmet",economy:"Aborî",projects:"Projeyên",missions:"Mîsyon",history:"Dîrok",diplomacy:"Dîplomasî",memory:"Bîranîn",settings:"Mîheng"},
+tr:{subtitle:"Yaşayan Dünya – Geleceği İnşa Etmek",home:"Ana Sayfa",world:"3D Dünya",mapPage:"Harita",cities:"Şehirler",government:"Hükümet",economy:"Ekonomi",projects:"Projeler",missions:"Görevler",history:"Tarih",diplomacy:"Diplomasi",memory:"Anma",settings:"Ayarlar"},
+fr:{subtitle:"Monde vivant – Construire l'avenir",home:"Accueil",world:"Monde 3D",mapPage:"Carte",cities:"Villes",government:"Gouvernement",economy:"Économie",projects:"Projets",missions:"Missions",history:"Histoire",diplomacy:"Diplomatie",memory:"Mémoire",settings:"Paramètres"},
+de:{subtitle:"Lebendige Welt – Zukunft gestalten",home:"Start",world:"3D-Welt",mapPage:"Karte",cities:"Städte",government:"Regierung",economy:"Wirtschaft",projects:"Projekte",missions:"Aufgaben",history:"Geschichte",diplomacy:"Diplomatie",memory:"Gedenken",settings:"Einstellungen"},
+ru:{subtitle:"Живой мир – Строим будущее",home:"Главная",world:"3D мир",mapPage:"Карта",cities:"Города",government:"Правительство",economy:"Экономика",projects:"Проекты",missions:"Задания",history:"История",diplomacy:"Дипломатия",memory:"Память",settings:"Настройки"}
+};
+function changeLanguage(lang){
+const t=languageNames[lang]||languageNames.ar;
+document.getElementById("subtitle").textContent=t.subtitle;
+document.querySelectorAll("nav button").forEach(b=>{
+b.textContent=t[b.dataset.page]||b.textContent;
+});
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+showMessage("تم تغيير لغة عناصر القائمة. بقية المحتوى قيد الترجمة.");
+}
+
+/* محرك العالم ثلاثي الأبعاد */
+let scene3,camera,renderer,animationId,player,vehicle;
 let keys={};
-let mode="view";
-let angle=0,dragging=false,lastX=0,lastY=0;
-let yaw=0,pitch=0,moveSpeed=.3;
-let animationId=null;
+let cameraMode="view";
+let cameraAngle=0;
+let cameraHeight=5;
+let dragging=false,lastX=0,lastY=0;
+let moveSpeed=.13;
+let worldObjects=[];
+let lastFrame=0;
 
-function createBuilding(x,z,w,h,d,color){
- const building=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshStandardMaterial({color,roughness:.9})
- );
- building.position.set(x,h/2,z);
- scene.add(building);
+function material(color){
+return new THREE.MeshStandardMaterial({color,roughness:.85});
+}
+function addBox(parent,x,y,z,w,h,d,color){
+const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+parent.add(mesh);
+return mesh;
+}
+function addTree(x,z){
+const group=new THREE.Group();
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.4,8),material(0x765034));
+trunk.position.y=.7;
+group.add(trunk);
+const leaves=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),material(0x276d48));
+leaves.position.y=1.8;
+leaves.scale.set(1,1.2,1);
+group.add(leaves);
+group.position.set(x,0,z);
+scene3.add(group);
+}
+function addBuilding(x,z,w,h,d,color){
+const group=new THREE.Group();
+addBox(group,0,h/2,0,w,h,d,color);
+addBox(group,0,h+.12,0,w+.12,.24,d+.12,0x777777);
 
- const roof=new THREE.Mesh(
-  new THREE.BoxGeometry(w+.2,.3,d+.2),
-  new THREE.MeshStandardMaterial({color:0x80634c})
- );
- roof.position.set(x,h+.1,z);
- scene.add(roof);
+/* نوافذ المبنى */
+const windowMat=material(0x365a70);
+const rows=Math.max(1,Math.floor(h/2.5));
+for(let r=0;r<rows;r++){
+for(let c=0;c<Math.max(1,Math.floor(w/1.5));c++){
+const wx=-w/2+.7+c*1.5;
+const wy=1.2+r*2.2;
+if(wy<h-.3){
+const win=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.06),windowMat);
+win.position.set(wx,wy,d/2+.035);
+group.add(win);
+}
+}
+}
+group.position.set(x,0,z);
+scene3.add(group);
+worldObjects.push(group);
+}
+function addRoad(x,z,w,d){
+const road=new THREE.Mesh(new THREE.BoxGeometry(w,.1,d),material(0x343b43));
+road.position.set(x,.02,z);
+road.receiveShadow=true;
+scene3.add(road);
+}
+function createVehicle(color,type){
+const group=new THREE.Group();
+if(type==="car"){
+addBox(group,0,.65,0,1.9,.65,3.5,color);
+addBox(group,0,1.15,-.15,1.45,.65,1.7,0x9bb7c8);
+for(const x of [-.9,.9]){
+for(const z of [-1.1,1.1]){
+const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.2,16),material(0x15191d));
+wheel.rotation.z=Math.PI/2;
+wheel.position.set(x,.38,z);
+group.add(wheel);
+}
+}
+}else{
+const frame=new THREE.Mesh(new THREE.BoxGeometry(.35,.35,1.6),material(color));
+frame.position.y=.8;
+group.add(frame);
+const seat=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,.6),material(0x202020));
+seat.position.set(0,1.1,-.15);
+group.add(seat);
+for(const z of [-.65,.65]){
+const wheel=new THREE.Mesh(new THREE.TorusGeometry(.35,.09,8,18),material(0x16191c));
+wheel.rotation.y=Math.PI/2;
+wheel.position.set(0,.4,z);
+group.add(wheel);
+}
+}
+return group;
+}
+function init3D(){
+const container=document.getElementById("scene");
+if(!container||typeof THREE==="undefined"){
+container.textContent="تعذر تحميل محرك العرض ثلاثي الأبعاد. تحقق من الإنترنت.";
+return;
+}
+if(renderer)return;
+
+scene3=new THREE.Scene();
+scene3.background=new THREE.Color(0x9ac4d5);
+scene3.fog=new THREE.Fog(0x9ac4d5,65,180);
+
+camera=new THREE.PerspectiveCamera(65,container.clientWidth/container.clientHeight,.1,500);
+camera.position.set(0,8,18);
+
+renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(container.clientWidth,container.clientHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+container.insertBefore(renderer.domElement,container.firstChild);
+
+scene3.add(new THREE.HemisphereLight(0xffffff,0x526070,1.8));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(30,50,20);
+sun.castShadow=true;
+sun.shadow.mapSize.width=1024;
+sun.shadow.mapSize.height=1024;
+scene3.add(sun);
+
+/* الأرض */
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(220,220),
+material(0x829b76)
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.12;
+ground.receiveShadow=true;
+scene3.add(ground);
+
+/* شبكة الطرق */
+for(let z=-90;z<=90;z+=30)addRoad(0,z,9,220);
+for(let x=-90;x<=90;x+=30)addRoad(x,0,220,9);
+
+/* خطوط الطريق */
+const lineMat=material(0xd8d1a2);
+for(let z=-100;z<=100;z+=12){
+const line=new THREE.Mesh(new THREE.BoxGeometry(.13,.03,4),lineMat);
+line.position.set(0,.1,z);
+scene3.add(line);
+}
+for(let x=-100;x<=100;x+=12){
+const line=new THREE.Mesh(new THREE.BoxGeometry(4,.03,.13),lineMat);
+line.position.set(x,.1,0);
+scene3.add(line);
 }
 
-function createRoad(x,z,w,d){
- const road=new THREE.Mesh(
-  new THREE.BoxGeometry(w,.1,d),
-  new THREE.MeshStandardMaterial({color:0x303943})
- );
- road.position.set(x,.05,z);
- scene.add(road);
+/* مباني موزعة على الأحياء */
+const colors=[0xd4c4a4,0xb6c1c8,0xc9a98c,0x9daeb0,0xc6bca6];
+for(let x=-85;x<=85;x+=15){
+for(let z=-85;z<=85;z+=15){
+if(Math.abs(x)<10||Math.abs(z)<10)continue;
+const offsetX=(Math.random()-.5)*4;
+const offsetZ=(Math.random()-.5)*4;
+const w=5+Math.random()*3;
+const d=5+Math.random()*3;
+const h=4+Math.random()*12;
+addBuilding(x+offsetX,z+offsetZ,w,h,d,colors[Math.floor(Math.random()*colors.length)]);
+}
 }
 
-function createCar(x,z,color){
- const car=new THREE.Group();
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(2.2,.8,4),
-  new THREE.MeshStandardMaterial({color})
- );
- body.position.y=.75;
- car.add(body);
- const top=new THREE.Mesh(
-  new THREE.BoxGeometry(1.7,.7,2),
-  new THREE.MeshStandardMaterial({color:0x9ac4d8})
- );
- top.position.set(0,1.4,-.1);
- car.add(top);
- for(const xw of [-1.15,1.15]){
-  for(const zw of [-1.2,1.2]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.35,.35,.2,12),
-    new THREE.MeshStandardMaterial({color:0x171717})
-   );
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(xw,.4,zw);
-   car.add(wheel);
-  }
- }
- car.position.set(x,0,z);
- scene.add(car);
+/* الأشجار */
+for(let i=0;i<35;i++){
+let x=(Math.random()-.5)*190;
+let z=(Math.random()-.5)*190;
+if(Math.abs(x)<12||Math.abs(z)<12)addTree(x,z);
 }
 
-function createTree(x,z){
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.2,.3,2,8),
-  new THREE.MeshStandardMaterial({color:0x79502c})
- );
- trunk.position.set(x,1,z);
- scene.add(trunk);
- const leaves=new THREE.Mesh(
-  new THREE.SphereGeometry(1.5,10,8),
-  new THREE.MeshStandardMaterial({color:0x367a45})
- );
- leaves.position.set(x,2.7,z);
- scene.add(leaves);
+/* شخصية اللاعب */
+player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.85,4,8),material(0x167e83));
+body.position.y=1.05;
+body.castShadow=true;
+player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),material(0xd9b18b));
+head.position.y=1.85;
+player.add(head);
+const legs=new THREE.Mesh(new THREE.BoxGeometry(.45,.6,.35),material(0x26374a));
+legs.position.y=.35;
+player.add(legs);
+player.position.set(0,0,12);
+scene3.add(player);
+
+/* مركبات في الشوارع */
+const parked=[];
+for(let i=0;i<8;i++){
+const car=createVehicle([0x224f80,0x8c3030,0xdddddd,0x28734c][i%4],"car");
+car.position.set(-3.5,0,-18-i*13);
+scene3.add(car);
+parked.push(car);
+}
+for(let i=0;i<4;i++){
+const bike=createVehicle(0xd9a52d,"bike");
+bike.position.set(3.5,0,-25-i*20);
+scene3.add(bike);
+parked.push(bike);
 }
 
-function buildWorld(){
- const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(200,200),
-  new THREE.MeshStandardMaterial({color:0xb6a887})
- );
- ground.rotation.x=-Math.PI/2;
- scene.add(ground);
+/* مركبة اللاعب */
+vehicle=createVehicle(0x207c91,"car");
+vehicle.visible=false;
+scene3.add(vehicle);
 
- for(let i=-80;i<=80;i+=30){
-  createRoad(0,i,200,7);
-  createRoad(i,0,7,200);
- }
+/* التحكم بلوحة المفاتيح */
+window.addEventListener("keydown",onKeyDown);
+window.addEventListener("keyup",onKeyUp);
 
- for(let x=-70;x<=70;x+=15){
-  for(let z=-70;z<=70;z+=15){
-   if(Math.abs(x%30)<8&&Math.abs(z%30)<8)continue;
-   const h=5+Math.random()*10;
-   const colors=[0xd2c1a0,0xb9a68c,0xcbbba1,0xa99982];
-   createBuilding(x,z,8,h,8,colors[Math.floor(Math.random()*colors.length)]);
-  }
- }
-
- for(let i=0;i<35;i++){
-  createTree(Math.random()*160-80,Math.random()*160-80);
- }
-
- createCar(-10,10,0x176bc2);
- createCar(20,-20,0xc73737);
- createCar(-40,40,0xeeeeee);
- createCar(40,20,0xe3b42c);
-
- const marker=new THREE.Mesh(
-  new THREE.CylinderGeometry(1,1,.5,20),
-  new THREE.MeshStandardMaterial({color:0x20d5b5})
- );
- marker.position.set(0,.3,0);
- scene.add(marker);
-}
-
-function startWorld(){
- if(worldStarted)return;
- const container=document.getElementById("city3d");
- if(!window.THREE){
-  document.getElementById("loading").textContent="تعذر تحميل محرك 3D. تحقق من الإنترنت.";
-  return;
- }
-
- try{
-  scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x9bc7df);
-  scene.fog=new THREE.Fog(0x9bc7df,100,240);
-
-  camera=new THREE.PerspectiveCamera(65,container.clientWidth/container.clientHeight,.1,500);
-  camera.position.set(35,25,40);
-
-  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-  renderer.setSize(container.clientWidth,container.clientHeight);
-  container.appendChild(renderer.domElement);
-
-  scene.add(new THREE.HemisphereLight(0xffffff,0x665544,2));
-  const sun=new THREE.DirectionalLight(0xffffff,2);
-  sun.position.set(40,80,30);
-  scene.add(sun);
-
-  buildWorld();
-  document.getElementById("loading").classList.add("hidden");
-  worldStarted=true;
-
-  renderer.domElement.addEventListener("pointerdown",pointerDown);
-  renderer.domElement.addEventListener("pointermove",pointerMove);
-  renderer.domElement.addEventListener("pointerup",()=>dragging=false);
-  renderer.domElement.addEventListener("pointerleave",()=>dragging=false);
-
-  animate();
- }catch(e){
-  document.getElementById("loading").textContent="حدث خطأ أثناء بناء العالم.";
-  console.error(e);
- }
-}
-
-function setMode(newMode){
- if(!camera)return;
- mode=newMode;
- document.getElementById("hud").innerHTML="WORLD ALIVE<br>الوضع: "+({
-  view:"المشاهدة",walk:"التجول",car:"السيارة",bike:"الدراجة"
- }[mode]);
- keys={};
- if(mode==="view"){
-  camera.position.set(35,25,40);
-  camera.lookAt(0,0,0);
- }else{
-  yaw=0;pitch=0;
-  camera.position.set(0,mode==="walk"?2:2.5,12);
- }
-}
-
-function pointerDown(e){
- if(!renderer)return;
- dragging=true;
- lastX=e.clientX;
- lastY=e.clientY;
-}
-
-function pointerMove(e){
- if(!dragging)return;
- const dx=e.clientX-lastX;
- const dy=e.clientY-lastY;
- lastX=e.clientX;
- lastY=e.clientY;
- if(mode==="view"){
-  angle-=dx*.005;
-  camera.position.x=45*Math.sin(angle);
-  camera.position.z=45*Math.cos(angle);
-  camera.lookAt(0,0,0);
- }else{
-  yaw-=dx*.005;
-  pitch=Math.max(-1,Math.min(1.2,pitch+dy*.003));
- }
-}
-
-function movePlayer(){
- if(mode==="view"||!camera)return;
- const speed=moveSpeed*(mode==="car"?3:mode==="bike"?2:1);
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
- if(keys.KeyW)camera.position.addScaledVector(forward,speed);
- if(keys.KeyS)camera.position.addScaledVector(forward,-speed);
- if(keys.KeyA)camera.position.addScaledVector(right,-speed);
- if(keys.KeyD)camera.position.addScaledVector(right,speed);
- camera.position.x=THREE.MathUtils.clamp(camera.position.x,-95,95);
- camera.position.z=THREE.MathUtils.clamp(camera.position.z,-95,95);
- camera.position.y=mode==="walk"?2:2.5;
- camera.rotation.order="YXZ";
- camera.rotation.y=yaw;
- camera.rotation.x=pitch;
-}
-
-function animate(){
- animationId=requestAnimationFrame(animate);
- if(!renderer||!scene||!camera)return;
- moveSpeed=parseFloat(document.getElementById("speed")?.value||.3);
- if(mode==="view"){
-  angle+=.0015;
-  camera.position.x=45*Math.sin(angle);
-  camera.position.z=45*Math.cos(angle);
-  camera.position.y=24;
-  camera.lookAt(0,0,0);
- }else{
-  movePlayer();
- }
- renderer.render(scene,camera);
-}
-
-function resetWorld(){
- if(!worldStarted)return;
- angle=0;yaw=0;pitch=0;keys={};
- setMode("view");
-}
-
-window.addEventListener("keydown",e=>{
- if(["KeyW","KeyA","KeyS","KeyD"].includes(e.code)&&mode!=="view"){
-  e.preventDefault();keys[e.code]=true;
- }
+/* السحب لتدوير الكاميرا */
+renderer.domElement.addEventListener("pointerdown",e=>{
+dragging=true;
+lastX=e.clientX;
+lastY=e.clientY;
+renderer.domElement.setPointerCapture(e.pointerId);
 });
-window.addEventListener("keyup",e=>keys[e.code]=false);
-
-document.querySelectorAll("[data-key]").forEach(btn=>{
- const key=btn.dataset.key;
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  if(mode!=="view")keys[key]=true;
- });
- ["pointerup","pointerleave","pointercancel"].forEach(event=>{
-  btn.addEventListener(event,e=>{e.preventDefault();keys[key]=false});
- });
+renderer.domElement.addEventListener("pointerup",()=>dragging=false);
+renderer.domElement.addEventListener("pointercancel",()=>dragging=false);
+renderer.domElement.addEventListener("pointermove",e=>{
+if(!dragging)return;
+cameraAngle-=(e.clientX-lastX)*.006;
+cameraHeight=Math.max(2,Math.min(14,cameraHeight+(e.clientY-lastY)*.025));
+lastX=e.clientX;
+lastY=e.clientY;
 });
 
-function resizeWorld(){
- if(!renderer||!camera)return;
- const container=document.getElementById("city3d");
- if(!container.clientWidth||!container.clientHeight)return;
- camera.aspect=container.clientWidth/container.clientHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(container.clientWidth,container.clientHeight);
+animate3D();
+resize3D();
 }
-window.addEventListener("resize",resizeWorld);
+function onKeyDown(e){
+const k=e.key.toLowerCase();
+if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+keys[k]=true;
+}
+function onKeyUp(e){keys[e.key.toLowerCase()]=false;}
 
-// =========================
-// START GAME
-// =========================
+function setCameraMode(mode){
+if(!["view","walk","car","bike"].includes(mode))return;
+cameraMode=mode;
+if(!player||!vehicle){
+showMessage("افتح العالم ثلاثي الأبعاد أولاً.");
+return;
+}
+player.visible=mode!=="car"&&mode!=="bike";
+vehicle.visible=mode==="car"||mode==="bike";
+if(mode==="car")vehicle=createVehicle(0x207c91,"car");
+if(mode==="bike")vehicle=createVehicle(0xd9a52d,"bike");
+if(mode==="car"||mode==="bike"){
+scene3.remove(vehicle);
+vehicle=createVehicle(mode==="car"?0x207c91:0xd9a52d,mode);
+vehicle.position.copy(player.position);
+scene3.add(vehicle);
+}
+const names={view:"المشاهدة",walk:"التجول",car:"السيارة",bike:"الدراجة"};
+document.getElementById("gameInfo").textContent="الوضع: "+names[mode];
+showMessage("تم اختيار وضع: "+names[mode]);
+}
+function toggleCamera(){
+cameraAngle+=Math.PI/2;
+showMessage("تم تغيير زاوية الكاميرا.");
+}
+function animate3D(time=0){
+animationId=requestAnimationFrame(animate3D);
+if(!renderer||!scene3)return;
+const delta=Math.min((time-lastFrame)/16.67,2);
+lastFrame=time;
 
-updateState();
-renderMissions();
+const active=cameraMode!=="view";
+if(active){
+let speed=(cameraMode==="car"?.32:cameraMode==="bike"?.24:.14)*delta;
+let forward=0,turn=0;
+if(keys.w||keys.arrowup)forward=1;
+if(keys.s||keys.arrowdown)forward=-1;
+if(keys.a||keys.arrowleft)turn=1;
+if(keys.d||keys.arrowright)turn=-1;
+
+const actor=cameraMode==="car"||cameraMode==="bike"?vehicle:player;
+actor.rotation.y+=turn*.045*delta*(forward===0?1:forward);
+const direction=new THREE.Vector3(
+-Math.sin(actor.rotation.y),0,-Math.cos(actor.rotation.y)
+);
+actor.position.addScaledVector(direction,forward*speed);
+actor.position.x=Math.max(-105,Math.min(105,actor.position.x));
+actor.position.z=Math.max(-105,Math.min(105,actor.position.z));
+
+if(forward!==0){
+actor.position.y=0;
+}
+const target=actor.position;
+const distance=cameraMode==="car"?10:8;
+const desired=new THREE.Vector3(
+target.x+Math.sin(cameraAngle)*distance,
+target.y+cameraHeight,
+target.z+Math.cos(cameraAngle)*distance
+);
+camera.position.lerp(desired,.09);
+camera.lookAt(target.x,target.y+1,target.z);
+}else{
+camera.position.x=Math.sin(time*.00012)*35;
+camera.position.z=25+Math.cos(time*.00012)*25;
+camera.position.y=17;
+camera.lookAt(0,0,0);
+}
+renderer.render(scene3,camera);
+}
+function resize3D(){
+if(!renderer||!camera)return;
+const container=document.getElementById("scene");
+const w=container.clientWidth;
+const h=container.clientHeight;
+if(!w||!h)return;
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+renderer.setSize(w,h);
+}
+window.addEventListener("resize",resize3D);
+
+/* أزرار اللمس */
+document.querySelectorAll("#touchControls [data-key]").forEach(btn=>{
+const key=btn.dataset.key;
+const start=e=>{e.preventDefault();keys[key]=true;};
+const end=e=>{e.preventDefault();keys[key]=false;};
+btn.addEventListener("pointerdown",start);
+btn.addEventListener("pointerup",end);
+btn.addEventListener("pointerleave",end);
+btn.addEventListener("pointercancel",end);
+});
+document.getElementById("lookButton").addEventListener("click",toggleCamera);
+
+/* بدء اللعبة */
+updateUI();
+renderCities();
+renderMinistries();
+renderProjects();
+renderTimeline();
+renderRelations();
+renderMemories();
+loadGame();
 </script>
-
 </body>
 </html>
-```
