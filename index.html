@@ -4,69 +4,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071321">
 <title>WORLD ALIVE – THE ORIGIN 3D</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
  background:#071321;
- color:white;
+ color:#fff;
  font-family:Arial,sans-serif;
 }
 header{
- background:#10283e;
- padding:20px;
+ padding:20px 10px;
  text-align:center;
- border-bottom:2px solid #20b8a5;
+ background:linear-gradient(120deg,#102d45,#071321);
+ border-bottom:2px solid #21cbb1;
 }
-header h1{margin:0;color:#39d8c0}
+header h1{
+ color:#36dec3;
+ margin:0;
+ font-size:27px;
+}
+header p{color:#b6d6e4}
 nav{
  display:flex;
  flex-wrap:wrap;
  justify-content:center;
- gap:8px;
+ gap:7px;
  padding:12px;
  background:#0b1c2b;
+ position:sticky;
+ top:0;
+ z-index:1000;
 }
 button{
+ border:1px solid #27758b;
  background:#16435a;
  color:white;
- border:1px solid #287b91;
- padding:12px 17px;
- border-radius:9px;
+ padding:11px 15px;
+ border-radius:8px;
  cursor:pointer;
+ font-size:14px;
 }
 button:hover{background:#087e83}
-main{padding:15px;max-width:1100px;margin:auto}
+button.active{background:#087e83}
+main{
+ max-width:1200px;
+ margin:auto;
+ padding:14px;
+}
+.page{display:none}
+.page.active{display:block}
 .panel{
  background:#102438;
+ border:1px solid #203f56;
  padding:18px;
- border-radius:12px;
+ border-radius:13px;
  margin-bottom:15px;
 }
-#city{
+h2{color:#39d8c0}
+h3{color:#8edbcf}
+.hero{
+ text-align:center;
+ padding:40px 15px;
+ background:linear-gradient(135deg,#123b50,#091b2b);
+ border-radius:15px;
+}
+.hero h2{font-size:30px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:12px;
+}
+.tile{
+ background:#142f45;
+ border:1px solid #2a5369;
+ padding:18px;
+ border-radius:12px;
+ cursor:pointer;
+}
+.tile:hover{background:#1b4860}
+.tile .emoji{font-size:30px}
+#city3d{
  width:100%;
- height:420px;
+ height:480px;
  border-radius:12px;
  overflow:hidden;
  background:#091725;
+ position:relative;
 }
+#city3d canvas{display:block}
 #map{
+ height:440px;
  width:100%;
- height:400px;
- border:0;
- border-radius:12px;
+ border-radius:10px;
 }
-.status{
- color:#39d8c0;
- font-weight:bold;
+.controls{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:12px 0;
+}
+.control-pad{
+ display:grid;
+ grid-template-columns:repeat(3,55px);
+ gap:5px;
+ justify-content:center;
+ margin:15px;
+ direction:ltr;
+}
+.control-pad button{
+ height:48px;
+ font-size:20px;
+ touch-action:none;
+}
+.info{
+ color:#a9c8d7;
+ line-height:1.9;
+}
+input,select{
+ background:#071725;
+ color:white;
+ border:1px solid #367187;
+ padding:12px;
+ border-radius:8px;
+ width:100%;
+ margin:7px 0;
 }
 footer{
  text-align:center;
- padding:20px;
+ padding:25px;
  color:#9cb7c8;
 }
+#loading{
+ position:absolute;
+ inset:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:#091725;
+ z-index:5;
+ color:#39d8c0;
+}
+#hud{
+ position:absolute;
+ top:10px;
+ right:10px;
+ background:#071321dd;
+ padding:10px;
+ border-radius:8px;
+ z-index:6;
+ font-size:13px;
+}
+.hidden{display:none!important}
 </style>
 </head>
 
@@ -75,252 +169,809 @@ footer{
 <header>
 <h1>🌍 WORLD ALIVE</h1>
 <p>THE ORIGIN 3D – العالم الحي</p>
+<p>عالم افتراضي لاستكشاف المدن وبناء المستقبل</p>
 </header>
 
 <nav>
-<button onclick="showPage('home')">الرئيسية</button>
-<button onclick="showPage('world')">العالم 3D</button>
-<button onclick="showPage('map')">الخريطة</button>
-<button onclick="showPage('cities')">المدن</button>
-<button onclick="showPage('economy')">الاقتصاد</button>
-<button onclick="showPage('history')">التاريخ</button>
-<button onclick="showPage('memorial')">الذاكرة</button>
+<button class="active" onclick="showPage('home',this)">الرئيسية</button>
+<button onclick="showPage('world',this)">العالم 3D</button>
+<button onclick="showPage('mapPage',this)">الخريطة</button>
+<button onclick="showPage('cities',this)">المدن</button>
+<button onclick="showPage('economy',this)">الاقتصاد</button>
+<button onclick="showPage('projects',this)">المشاريع</button>
+<button onclick="showPage('history',this)">التاريخ</button>
+<button onclick="showPage('memory',this)">الذاكرة</button>
+<button onclick="showPage('settings',this)">الإعدادات</button>
 </nav>
 
 <main>
 
-<section id="home" class="page panel">
-<h2>أهلاً بك في العالم الحي</h2>
-<p>عالم افتراضي لاستكشاف المدن وبناء المستقبل.</p>
-<p class="status">حالة اللعبة: جاهزة</p>
-<button onclick="showPage('world')">ابدأ اللعب</button>
+<!-- HOME -->
+
+<section id="home" class="page active">
+
+<div class="hero">
+<h2>أهلاً بك في العالم الحي 🌍</h2>
+<p>اكتشف المدن، تجول، استكشف، وابنِ المستقبل.</p>
+<button onclick="showPage('world')">ابدأ التجول</button>
+<button onclick="showPage('mapPage')">افتح الخريطة</button>
+</div>
+
+<div class="grid" style="margin-top:15px">
+
+<div class="tile" onclick="showPage('world')">
+<div class="emoji">🏙️</div>
+<h3>مدينة ثلاثية الأبعاد</h3>
+<p>استكشف المدينة الافتراضية.</p>
+</div>
+
+<div class="tile" onclick="showPage('mapPage')">
+<div class="emoji">🗺️</div>
+<h3>خريطة العالم</h3>
+<p>استكشف موقع كوباني.</p>
+</div>
+
+<div class="tile" onclick="showPage('economy')">
+<div class="emoji">💰</div>
+<h3>الاقتصاد</h3>
+<p>إدارة المشاريع الافتراضية.</p>
+</div>
+
+<div class="tile" onclick="showPage('history')">
+<div class="emoji">📚</div>
+<h3>التاريخ</h3>
+<p>تاريخ المدن والأحداث.</p>
+</div>
+
+</div>
+
+<div class="panel">
+<h2>🌐 فكرة العالم الحي</h2>
+<p class="info">
+عالم افتراضي يجمع المدن والجغرافيا والتاريخ
+والاقتصاد والمجتمع في تجربة واحدة.
+</p>
+</div>
+
 </section>
 
-<section id="world" class="page panel" hidden>
-<h2>🏙️ عالم كوباني ثلاثي الأبعاد</h2>
-<div id="city"></div>
-<p>اسحب لتدوير المشهد واستخدم عجلة الماوس للتقريب.</p>
+<!-- WORLD 3D -->
+
+<section id="world" class="page">
+
+<div class="panel">
+<h2>🏙️ كوباني – العالم ثلاثي الأبعاد</h2>
+<p class="info">
+هذه مدينة افتراضية أولية مستوحاة من شكل المدن.
+يمكنك تدوير المشهد والتجول باستخدام لوحة التحكم.
+</p>
+
+<div id="city3d">
+<div id="loading">جاري تحميل العالم ثلاثي الأبعاد...</div>
+<div id="hud">WORLD ALIVE<br>وضع المشاهدة</div>
+</div>
+
+<div class="controls">
+<button onclick="setMode('view')">👁️ المشاهدة</button>
+<button onclick="setMode('walk')">🚶 التجول</button>
+<button onclick="setMode('car')">🚗 السيارة</button>
+<button onclick="setMode('bike')">🏍️ الدراجة</button>
+<button onclick="resetWorld()">إعادة المشهد</button>
+</div>
+
+<div class="control-pad" id="pad">
+<div></div>
+<button data-key="KeyW">⬆️</button>
+<div></div>
+<button data-key="KeyA">⬅️</button>
+<button data-key="KeyS">⬇️</button>
+<button data-key="KeyD">➡️</button>
+</div>
+
+<p class="info">
+الكمبيوتر: استخدم W A S D للتحرك، واسحب الماوس لتغيير اتجاه المشهد.
+الهاتف: استخدم أزرار الحركة.
+</p>
+</div>
+
 </section>
 
-<section id="map" class="page panel" hidden>
+<!-- MAP -->
+
+<section id="mapPage" class="page">
+
+<div class="panel">
 <h2>🗺️ خريطة كوباني</h2>
-<iframe id="mapframe"
-src="https://www.openstreetmap.org/export/embed.html?bbox=38.33%2C36.85%2C38.93%2C37.15&layer=mapnik"
-style="width:100%;height:400px;border:0">
-</iframe>
+<p class="info">خريطة جغرافية باستخدام OpenStreetMap.</p>
+<div id="map"></div>
+</div>
+
 </section>
 
-<section id="cities" class="page panel" hidden>
-<h2>🏘️ المدن</h2>
-<div id="citylist"></div>
+<!-- CITIES -->
+
+<section id="cities" class="page">
+
+<div class="panel">
+<h2>🏘️ مدن سوريا</h2>
+<div class="grid" id="cityList"></div>
+</div>
+
 </section>
 
-<section id="economy" class="page panel" hidden>
-<h2>💰 الاقتصاد والمشاريع</h2>
-<p>أنشئ مشاريع افتراضية وطوّر اقتصاد مدينتك.</p>
-<button onclick="addProject()">إضافة مشروع افتراضي</button>
-<div id="projects"></div>
+<!-- ECONOMY -->
+
+<section id="economy" class="page">
+
+<div class="panel">
+<h2>💰 الاقتصاد الافتراضي</h2>
+<p>رصيدك الافتراضي:</p>
+<h2 id="balance">10000</h2>
+<p class="info">هذا الرصيد للتجربة داخل اللعبة فقط وليس مالاً حقيقياً.</p>
+<button onclick="earnMoney()">إكمال مهمة افتراضية +500</button>
+<button onclick="buyProject()">إنشاء مشروع -1000</button>
+<p id="economyMessage"></p>
+</div>
+
 </section>
 
-<section id="history" class="page panel" hidden>
-<h2>📚 تاريخ كوباني</h2>
-<h3>كوباني 2014</h3>
-<p>
-مساحة تاريخية لتوثيق الأحداث الإنسانية والتاريخية،
-والتركيز على حماية المدنيين والتضامن وإعادة الإعمار.
+<!-- PROJECTS -->
+
+<section id="projects" class="page">
+
+<div class="panel">
+<h2>🏗️ المشاريع</h2>
+<input id="projectName" placeholder="اسم المشروع">
+<select id="projectType">
+<option>تجاري</option>
+<option>زراعي</option>
+<option>تعليمي</option>
+<option>خدمي</option>
+<option>عمراني</option>
+</select>
+<button onclick="createProject()">إضافة مشروع</button>
+<div id="projectList"></div>
+</div>
+
+</section>
+
+<!-- HISTORY -->
+
+<section id="history" class="page">
+
+<div class="panel">
+<h2>📚 التاريخ</h2>
+
+<h3>كوباني عبر التاريخ</h3>
+<p class="info">
+مساحة لتوثيق تاريخ كوباني وتطورها الاجتماعي والثقافي.
 </p>
+
+<h3>أحداث كوباني 2014</h3>
+<p class="info">
+قسم تاريخي يوثق الأحداث الإنسانية التي شهدتها المدينة،
+مع التركيز على المدنيين والصمود والتضامن والمساعدات
+الإنسانية وإعادة الإعمار.
+</p>
+
+<h3>تاريخ سوريا</h3>
+<p class="info">
+توثيق تاريخ المدن والمجتمعات السورية وتراثها الثقافي.
+</p>
+
+</div>
+
 </section>
 
-<section id="memorial" class="page panel" hidden>
+<!-- MEMORY -->
+
+<section id="memory" class="page">
+
+<div class="panel">
 <h2>🕊️ ذاكرة الشهداء والضحايا</h2>
-<p>
-مساحة إنسانية تحفظ ذكرى جميع الضحايا والشهداء
-من مختلف الأطراف، باحترام وكرامة ودون تمييز.
+<p class="info">
+هذه المساحة مخصصة لحفظ الذاكرة الإنسانية وتكريم
+جميع الضحايا والشهداء من مختلف الأطراف،
+باحترام وكرامة ودون تمييز.
 </p>
+
+<h3>لن ننسى الإنسان</h3>
+<p>الذاكرة والتاريخ والكرامة الإنسانية.</p>
+</div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section id="settings" class="page">
+
+<div class="panel">
+<h2>⚙️ الإعدادات</h2>
+
+<label>سرعة الحركة</label>
+<select id="speed">
+<option value="0.15">بطيئة</option>
+<option value="0.3" selected>متوسطة</option>
+<option value="0.6">سريعة</option>
+</select>
+
+<label>جودة المشهد</label>
+<select id="quality">
+<option value="1">عالية</option>
+<option value="0.7">متوسطة</option>
+</select>
+
+<button onclick="resetWorld()">إعادة ضبط العالم</button>
+</div>
+
 </section>
 
 </main>
 
 <footer>
-WORLD ALIVE – THE ORIGIN 3D
+<h3>WORLD ALIVE – THE ORIGIN 3D</h3>
+<p>العالم الحي – بناء المستقبل</p>
 <p>© 2026</p>
 </footer>
 
-<script>
-function showPage(id){
- document.querySelectorAll('.page').forEach(p=>{
-  p.hidden=true;
- });
- document.getElementById(id).hidden=false;
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
- if(id==="world") createScene();
+<script>
+
+// =========================
+// NAVIGATION
+// =========================
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ page.classList.add('active');
+
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.remove('active');
+ });
+
+ if(btn)btn.classList.add('active');
+
+ if(id==="world")startWorld();
+ if(id==="mapPage")initMap();
 }
+
+// =========================
+// CITIES
+// =========================
 
 const cities=[
- "كوباني",
- "حلب",
- "دمشق",
- "الرقة",
- "الحسكة",
- "منبج",
- "عفرين"
+ ["كوباني","🏙️"],
+ ["حلب","🏛️"],
+ ["دمشق","🕌"],
+ ["الرقة","🌆"],
+ ["الحسكة","🌳"],
+ ["منبج","🏘️"],
+ ["عفرين","🌲"],
+ ["إدلب","🏙️"],
+ ["حمص","🏛️"],
+ ["حماة","🌉"],
+ ["دير الزور","🌊"],
+ ["طرطوس","🌊"],
+ ["اللاذقية","🏖️"]
 ];
 
-document.getElementById("citylist").innerHTML=
-cities.map(c=>`<div class="panel">${c}</div>`).join("");
+document.getElementById("cityList").innerHTML=
+cities.map(c=>`
+<div class="tile">
+<div class="emoji">${c[1]}</div>
+<h3>${c[0]}</h3>
+<button onclick="alert('سيتم تطوير خريطة ${c[0]} لاحقاً')">
+استكشف المدينة
+</button>
+</div>
+`).join("");
 
-let projectCount=0;
+// =========================
+// MAP
+// =========================
 
-function addProject(){
- projectCount++;
- const item=document.createElement("div");
- item.className="panel";
- item.textContent="مشروع افتراضي رقم "+projectCount;
- document.getElementById("projects").appendChild(item);
-}
+let mapInitialized=false;
+let gameMap;
 
-/* 3D CITY */
-let scene,camera,renderer,animationId;
-let rotating=true;
+function initMap(){
+ if(mapInitialized)return;
 
-function createScene(){
- const container=document.getElementById("city");
- if(typeof THREE==="undefined"){
-  container.innerHTML=
-  "تعذر تحميل محرك 3D. تأكد من اتصال الإنترنت.";
+ const el=document.getElementById("map");
+ if(!window.L){
+  el.innerHTML="تعذر تحميل الخريطة. تحقق من الإنترنت.";
   return;
  }
 
- if(renderer){
-  renderer.dispose();
-  container.innerHTML="";
+ gameMap=L.map("map").setView([36.890,38.354],13);
+
+ L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+   maxZoom:19,
+   attribution:"© OpenStreetMap"
+  }
+ ).addTo(gameMap);
+
+ L.marker([36.890,38.354])
+  .addTo(gameMap)
+  .bindPopup("كوباني – سوريا")
+  .openPopup();
+
+ mapInitialized=true;
+
+ setTimeout(()=>gameMap.invalidateSize(),200);
+}
+
+// =========================
+// ECONOMY
+// =========================
+
+let balance=10000;
+
+function updateBalance(){
+ document.getElementById("balance").textContent=
+ balance.toLocaleString("en-US");
+}
+
+function earnMoney(){
+ balance+=500;
+ updateBalance();
+ document.getElementById("economyMessage").textContent=
+ "تمت إضافة 500 إلى الرصيد الافتراضي.";
+}
+
+function buyProject(){
+ if(balance<1000){
+  document.getElementById("economyMessage").textContent=
+  "الرصيد الافتراضي غير كافٍ.";
+  return;
+ }
+ balance-=1000;
+ updateBalance();
+ document.getElementById("economyMessage").textContent=
+ "تم إنشاء مشروع افتراضي.";
+}
+
+// =========================
+// PROJECTS
+// =========================
+
+function createProject(){
+ const name=document.getElementById("projectName").value.trim();
+ const type=document.getElementById("projectType").value;
+
+ if(!name){
+  alert("اكتب اسم المشروع");
+  return;
  }
 
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x9bc7df);
+ const div=document.createElement("div");
+ div.className="tile";
 
- camera=new THREE.PerspectiveCamera(
-  60,
-  container.clientWidth/container.clientHeight,
-  0.1,
-  1000
+ const title=document.createElement("h3");
+ title.textContent=name;
+
+ const description=document.createElement("p");
+ description.textContent="نوع المشروع: "+type;
+
+ div.append(title,description);
+ document.getElementById("projectList").appendChild(div);
+
+ document.getElementById("projectName").value="";
+}
+
+// =========================
+// 3D WORLD
+// =========================
+
+let scene,camera,renderer;
+let worldStarted=false;
+let worldObjects=[];
+let keys={};
+let mode="view";
+let angle=0;
+let dragging=false;
+let lastX=0,lastY=0;
+let yaw=0;
+let pitch=0;
+let moveSpeed=0.3;
+
+function createBuilding(x,z,w,h,d,color){
+ const geometry=new THREE.BoxGeometry(w,h,d);
+ const material=new THREE.MeshStandardMaterial({
+  color:color,
+  roughness:0.9
+ });
+
+ const building=new THREE.Mesh(geometry,material);
+ building.position.set(x,h/2,z);
+ scene.add(building);
+ worldObjects.push(building);
+
+ // السقف
+ const roof=new THREE.Mesh(
+  new THREE.BoxGeometry(w+0.2,0.3,d+0.2),
+  new THREE.MeshStandardMaterial({color:0x80634c})
  );
 
- camera.position.set(25,22,30);
+ roof.position.set(x,h+0.1,z);
+ scene.add(roof);
+ worldObjects.push(roof);
+}
 
- renderer=new THREE.WebGLRenderer({antialias:true});
- renderer.setSize(container.clientWidth,container.clientHeight);
- container.appendChild(renderer.domElement);
+function createRoad(x,z,w,d){
+ const road=new THREE.Mesh(
+  new THREE.BoxGeometry(w,0.1,d),
+  new THREE.MeshStandardMaterial({color:0x303943})
+ );
+ road.position.set(x,0.05,z);
+ scene.add(road);
+}
 
- const light=new THREE.DirectionalLight(0xffffff,2);
- light.position.set(20,40,20);
- scene.add(light);
- scene.add(new THREE.AmbientLight(0xffffff,0.7));
+function createCar(x,z,color){
+ const car=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(2.2,0.8,4),
+  new THREE.MeshStandardMaterial({color:color})
+ );
+ body.position.y=0.75;
+ car.add(body);
+
+ const top=new THREE.Mesh(
+  new THREE.BoxGeometry(1.7,0.7,2),
+  new THREE.MeshStandardMaterial({color:0x9ac4d8})
+ );
+ top.position.set(0,1.4,-0.1);
+ car.add(top);
+
+ for(let xw of [-1.15,1.15]){
+  for(let zw of [-1.2,1.2]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35,0.35,0.2,12),
+    new THREE.MeshStandardMaterial({color:0x171717})
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(xw,0.4,zw);
+   car.add(wheel);
+  }
+ }
+
+ car.position.set(x,0,z);
+ scene.add(car);
+ worldObjects.push(car);
+}
+
+function createTree(x,z){
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.2,0.3,2,8),
+  new THREE.MeshStandardMaterial({color:0x79502c})
+ );
+ trunk.position.set(x,1,z);
+ scene.add(trunk);
+
+ const leaves=new THREE.Mesh(
+  new THREE.SphereGeometry(1.5,10,8),
+  new THREE.MeshStandardMaterial({color:0x367a45})
+ );
+ leaves.position.set(x,2.7,z);
+ scene.add(leaves);
+}
+
+function buildWorld(){
 
  const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(100,100),
-  new THREE.MeshStandardMaterial({color:0xc2b69a})
+  new THREE.PlaneGeometry(200,200),
+  new THREE.MeshStandardMaterial({color:0xb6a887})
  );
  ground.rotation.x=-Math.PI/2;
  scene.add(ground);
 
  // الشوارع
- for(let i=-40;i<=40;i+=20){
-  const road=new THREE.Mesh(
-   new THREE.BoxGeometry(100,0.12,5),
-   new THREE.MeshStandardMaterial({color:0x343b43})
-  );
-  road.position.set(0,0.08,i);
-  scene.add(road);
-
-  const road2=new THREE.Mesh(
-   new THREE.BoxGeometry(5,0.12,100),
-   new THREE.MeshStandardMaterial({color:0x343b43})
-  );
-  road2.position.set(i,0.09,0);
-  scene.add(road2);
+ for(let i=-80;i<=80;i+=30){
+  createRoad(0,i,200,7);
+  createRoad(i,0,7,200);
  }
 
- // مباني المدينة الافتراضية
- for(let x=-35;x<=35;x+=10){
-  for(let z=-35;z<=35;z+=10){
-   if(Math.abs(x)%20===0 && Math.abs(z)%20===0)continue;
+ // مباني المدينة
+ for(let x=-70;x<=70;x+=15){
+  for(let z=-70;z<=70;z+=15){
 
-   const height=4+Math.random()*9;
+   if(Math.abs(x%30)<8 && Math.abs(z%30)<8)continue;
 
-   const building=new THREE.Mesh(
-    new THREE.BoxGeometry(6,height,6),
-    new THREE.MeshStandardMaterial({
-     color:new THREE.Color().setHSL(
-      0.08+Math.random()*0.06,
-      0.25,
-      0.55
-     )
-    })
+   const h=5+Math.random()*10;
+
+   const colors=[
+    0xd2c1a0,
+    0xb9a68c,
+    0xcbbba1,
+    0xa99982
+   ];
+
+   createBuilding(
+    x,z,
+    8,h,8,
+    colors[Math.floor(Math.random()*colors.length)]
    );
-
-   building.position.set(x,height/2,z);
-   scene.add(building);
   }
  }
 
- // سيارة افتراضية
- const car=new THREE.Group();
+ // الأشجار
+ for(let i=0;i<35;i++){
+  const x=Math.random()*160-80;
+  const z=Math.random()*160-80;
+  createTree(x,z);
+ }
 
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(3,1,5),
-  new THREE.MeshStandardMaterial({color:0x1677cc})
+ // السيارات
+ createCar(-10,10,0x176bc2);
+ createCar(20,-20,0xc73737);
+ createCar(-40,40,0xeeeeee);
+ createCar(40,20,0xe3b42c);
+
+ // علامة مركز المدينة
+ const marker=new THREE.Mesh(
+  new THREE.CylinderGeometry(1,1,0.5,20),
+  new THREE.MeshStandardMaterial({color:0x20d5b5})
  );
- body.position.y=0.8;
- car.add(body);
+ marker.position.set(0,0.3,0);
+ scene.add(marker);
+}
 
- car.position.set(-15,0,0);
- scene.add(car);
+function startWorld(){
 
- let angle=0;
+ if(worldStarted)return;
 
- function animate(){
-  animationId=requestAnimationFrame(animate);
+ const container=document.getElementById("city3d");
 
-  if(rotating){
-   angle+=0.002;
-   camera.position.x=40*Math.sin(angle);
-   camera.position.z=40*Math.cos(angle);
-   camera.lookAt(0,0,0);
-  }
-
-  renderer.render(scene,camera);
+ if(!window.THREE){
+  document.getElementById("loading").textContent=
+  "تعذر تحميل محرك 3D. تحقق من الإنترنت.";
+  return;
  }
 
- animate();
+ try{
 
- // إيقاف الدوران عند السحب
- let down=false,lastX=0;
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x9bc7df);
+  scene.fog=new THREE.Fog(0x9bc7df,100,240);
 
- renderer.domElement.addEventListener("pointerdown",e=>{
-  down=true;
-  lastX=e.clientX;
-  rotating=false;
- });
-
- window.addEventListener("pointerup",()=>{
-  down=false;
- });
-
- renderer.domElement.addEventListener("pointermove",e=>{
-  if(!down)return;
-  camera.position.applyAxisAngle(
-   new THREE.Vector3(0,1,0),
-   (e.clientX-lastX)*0.005
+  camera=new THREE.PerspectiveCamera(
+   65,
+   container.clientWidth/container.clientHeight,
+   0.1,
+   500
   );
-  lastX=e.clientX;
+
+  camera.position.set(35,25,40);
+
+  renderer=new THREE.WebGLRenderer({
+   antialias:true,
+   powerPreference:"high-performance"
+  });
+
+  renderer.setPixelRatio(
+   Math.min(window.devicePixelRatio,2)
+  );
+
+  renderer.setSize(
+   container.clientWidth,
+   container.clientHeight
+  );
+
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(
+   0xffffff,0x665544,2
+  ));
+
+  const sun=new THREE.DirectionalLight(0xffffff,2);
+  sun.position.set(40,80,30);
+  scene.add(sun);
+
+  buildWorld();
+
+  document.getElementById("loading").classList.add("hidden");
+
+  worldStarted=true;
+
+  renderer.domElement.addEventListener(
+   "pointerdown",pointerDown
+  );
+
+  renderer.domElement.addEventListener(
+   "pointermove",pointerMove
+  );
+
+  window.addEventListener("pointerup",()=>{
+   dragging=false;
+  });
+
+  animate();
+
+ }catch(e){
+  document.getElementById("loading").textContent=
+  "حدث خطأ أثناء بناء العالم.";
+  console.error(e);
+ }
+}
+
+// =========================
+// CAMERA AND MOVEMENT
+// =========================
+
+function setMode(newMode){
+ mode=newMode;
+
+ document.getElementById("hud").innerHTML=
+ "WORLD ALIVE<br>الوضع: "+
+ ({
+  view:"المشاهدة",
+  walk:"التجول",
+  car:"السيارة",
+  bike:"الدراجة"
+ }[mode]);
+
+ if(mode==="view"){
+  camera.position.set(35,25,40);
+ }
+}
+
+function pointerDown(e){
+ dragging=true;
+ lastX=e.clientX;
+ lastY=e.clientY;
+}
+
+function pointerMove(e){
+ if(!dragging)return;
+
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
+
+ lastX=e.clientX;
+ lastY=e.clientY;
+
+ if(mode==="view"){
+  angle-=dx*0.005;
+  camera.position.x=45*Math.sin(angle);
+  camera.position.z=45*Math.cos(angle);
   camera.lookAt(0,0,0);
+ }else{
+  yaw-=dx*0.005;
+  pitch=Math.max(-1,Math.min(1.2,pitch+dy*0.003));
+ }
+}
+
+function movePlayer(){
+ if(mode==="view")return;
+
+ const speed=moveSpeed*
+ (mode==="car"?3:mode==="bike"?2:1);
+
+ const forward=new THREE.Vector3(
+  -Math.sin(yaw),0,-Math.cos(yaw)
+ );
+
+ const right=new THREE.Vector3(
+  Math.cos(yaw),0,-Math.sin(yaw)
+ );
+
+ if(keys.KeyW)camera.position.addScaledVector(forward,speed);
+ if(keys.KeyS)camera.position.addScaledVector(forward,-speed);
+ if(keys.KeyA)camera.position.addScaledVector(right,-speed);
+ if(keys.KeyD)camera.position.addScaledVector(right,speed);
+
+ camera.position.y=mode==="walk"?2:mode==="bike"?2:mode==="car"?2.5:5;
+
+ camera.rotation.order="YXZ";
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
+}
+
+function animate(){
+ requestAnimationFrame(animate);
+
+ if(!renderer||!scene)return;
+
+ moveSpeed=parseFloat(
+  document.getElementById("speed")?.value||0.3
+ );
+
+ if(mode==="view"){
+  angle+=0.0015;
+  camera.position.x=45*Math.sin(angle);
+  camera.position.z=45*Math.cos(angle);
+  camera.position.y=24;
+  camera.lookAt(0,0,0);
+ }
+
+ renderer.render(scene,camera);
+}
+
+function resetWorld(){
+ if(!worldStarted)return;
+ angle=0;
+ yaw=0;
+ pitch=0;
+ camera.position.set(35,25,40);
+ camera.lookAt(0,0,0);
+ setMode("view");
+}
+
+// =========================
+// KEYBOARD
+// =========================
+
+window.addEventListener("keydown",e=>{
+ if(["KeyW","KeyA","KeyS","KeyD"].includes(e.code)){
+  keys[e.code]=true;
+ }
+});
+
+window.addEventListener("keyup",e=>{
+ keys[e.code]=false;
+});
+
+// =========================
+// MOBILE BUTTONS
+// =========================
+
+document.querySelectorAll("[data-key]").forEach(btn=>{
+
+ const key=btn.dataset.key;
+
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[key]=true;
  });
 
-}
-</script>
+ btn.addEventListener("pointerup",()=>{
+  keys[key]=false;
+ });
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+ btn.addEventListener("pointerleave",()=>{
+  keys[key]=false;
+ });
+
+ btn.addEventListener("pointercancel",()=>{
+  keys[key]=false;
+ });
+
+});
+
+// =========================
+// RESIZE
+// =========================
+
+window.addEventListener("resize",()=>{
+ if(!renderer||!camera)return;
+
+ const container=document.getElementById("city3d");
+
+ camera.aspect=
+ container.clientWidth/container.clientHeight;
+
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(
+  container.clientWidth,
+  container.clientHeight
+ );
+});
+
+// START
+updateBalance();
+
+</script>
 
 </body>
 </html>
